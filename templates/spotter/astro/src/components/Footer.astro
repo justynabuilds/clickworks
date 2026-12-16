@@ -1,52 +1,32 @@
 ---
-import { site, tel, address } from "../data/site"
+import { address, site, tel } from "../data/site"
+import { weekSummary } from "../lib/clock"
 ---
-<footer class="panel panel--ink footer">
-  <div class="wrap">
-    <p class="lead footer__line">{site.footerLine}</p>
-    <a class="footer__phone" href={tel}>{site.phone}</a>
-
-    <div class="footer__cols">
-      <div>
-        <p class="footer__strong">{site.business}</p>
-        <p>{address}</p>
-        <p class="footer__strong footer__status"><span class="dot" data-status-dot></span><span data-status>Open today</span></p>
-        <p>{site.credentials}</p>
+<footer class="footer">
+  <div class="panel panel--ink" data-rise="tall">
+    <div class="inner">
+      <div class="footer__closing">
+        <p class="t-lede">{site.footerLine}</p>
+        <p class="footer__number"><a class="link-on-ink" href={tel} data-fit>{site.phone}</a></p>
       </div>
-      <dl class="footer__hours">
-        {site.hoursSummary.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}
-      </dl>
-      <ul>
-        <li><a href={site.instagram}>Instagram</a></li>
-        <li><a href={site.googleReviews}>Google reviews</a></li>
-      </ul>
-      <ul>
-        <li><a href="/privacy">Privacy policy</a></li>
-        <li><a href="/cookies">Cookies</a></li>
-        <li><a href="/terms">Terms</a></li>
-      </ul>
+      <div class="footer__columns">
+        <div>
+          <p class="footer__name">{site.business}</p>
+          <p>{address}</p>
+          <p class="status" role="status" data-status></p>
+          <p>{site.credentials}</p>
+        </div>
+        <div class="week">{weekSummary.map((row) => <div><span>{row.days}</span><span>{row.hours}</span></div>)}</div>
+        <ul>
+          <li><a class="link-soft" href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>
+          <li><a class="link-soft" href={site.googleReviews} target="_blank" rel="noopener">Google reviews</a></li>
+        </ul>
+        <ul>
+          <li><a class="link-soft" href="/privacy">Privacy policy</a></li>
+          <li><a class="link-soft" href="/cookies">Cookies</a></li>
+          <li><a class="link-soft" href="/terms">Terms</a></li>
+        </ul>
+      </div>
     </div>
   </div>
 </footer>
-
-<style>
-  .footer { margin-top: 12px; margin-bottom: var(--inset); padding-block: 72px 56px; }
-  .footer > .wrap { container-type: inline-size; }
-  .footer__line { color: var(--on-ink); }
-  .footer__phone { display: block; margin-top: 20px; font-size: 16.6cqi; line-height: 1; letter-spacing: -0.045em; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .footer__cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 88px; font-size: 15px; line-height: 1.87; color: var(--on-ink); }
-  .footer__cols ul { margin: 0; padding: 0; list-style: none; }
-  .footer__cols a:hover { color: var(--white); }
-  .footer__strong { color: var(--white); font-weight: 500; }
-  .footer__status { display: flex; align-items: center; gap: 10px; }
-  .footer__hours { margin: 0; max-width: 150px; }
-  .footer__hours div { display: flex; justify-content: space-between; }
-  .footer__hours dd { margin: 0; }
-  .footer__cols > div > p:last-child { max-width: 250px; }
-
-  @media (max-width: 809px) {
-    .footer { padding-block: 48px 120px; }
-    .footer__cols { grid-template-columns: 1fr 1fr; margin-top: 48px; row-gap: 32px; }
-    .footer__cols > div:first-child { grid-column: 1 / -1; }
-  }
-</style>

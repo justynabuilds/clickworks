@@ -1,151 +1,40 @@
 ---
-import { site, tel, address } from "../data/site"
-import Logo from "./Logo.astro"
+import { site, tel } from "../data/site"
+import BusinessCard from "./BusinessCard.astro"
 import Stars from "./Stars.astro"
-import qr from "../assets/qr.svg?raw"
+
+const { hero, heroReview: review, rating } = site
 ---
-<section class="hero panel" aria-labelledby="hero-title">
-  <img class="hero__photo" src={site.hero.photo} alt="" fetchpriority="high" decoding="async" />
-  <div class="hero__shade" aria-hidden="true"></div>
-
-  <div class="hero__grid wrap">
-    <div class="hero__intro">
-      <h1 id="hero-title" class="display">{site.hero.title}</h1>
-      <a class="btn btn--light hero__call" href={tel}>Call {site.phone}</a>
+<section class="hero">
+  <div class="hero__stage">
+    <img class="hero__photo" src={hero.photo} alt={hero.photoAlt} width="2048" height="1365" fetchpriority="high" />
+    <div class="hero__shade"></div>
+    <div class="hero__shade hero__shade--low"></div>
+    <div class="hero__inner">
+      <div class="hero__words">
+        <div class="hero__title" data-rise="now" style={{ "--wait": "0.05s" }}>
+          <h1 class="t-hero">{hero.title}</h1>
+          <a class="btn btn--line" href={tel}>Call {site.phone}</a>
+        </div>
+        <div class="hero__turn" data-rise="now" style={{ "--wait": "0.2s" }}>
+          <button class="btn btn--text" type="button" data-turn-card>Turn the card over</button>
+        </div>
+      </div>
+      <div class="hero__card" data-rise="now" style={{ "--wait": "0.12s" }}>
+        <BusinessCard />
+        <div class="hero__ground" aria-hidden="true"><i></i><i></i></div>
+        <a class="btn btn--line hero__save" href="/contact.vcf" download data-save-card>Save to your phone</a>
+      </div>
+      <div class="hero__proof" data-rise="now" style={{ "--wait": "0.2s" }}>
+        <figure class="hero__review">
+          <blockquote class="t-tile">“{review.quote}”</blockquote>
+          <figcaption class="who t-caption"><span>{review.name}</span><span aria-hidden="true">·</span><span>{review.when}</span></figcaption>
+          <div class="hero__rating">
+            <Stars />
+            <a class="link-on-ink t-small t-medium" href={site.googleReviews} target="_blank" rel="noopener">{rating.score} from {rating.count} Google reviews</a>
+          </div>
+        </figure>
+      </div>
     </div>
-
-    <div class="hero__card-slot">
-      <button class="card3d" type="button" aria-label="Turn the card over" aria-pressed="false" data-card>
-        <span class="card3d__inner">
-          <span class="face face--front">
-            <span class="face__top">
-              <Logo size={26} tile={false} class="face__logo" />
-              <span class="face__status"><span class="dot" data-status-dot></span><span data-status>Open today</span></span>
-            </span>
-            <span class="face__name">{site.business.split(" ").slice(0, -1).join(" ")}<br />{site.business.split(" ").at(-1)}</span>
-            <span class="face__lines">
-              <span class="strong">{site.tagline}</span>
-              <span class="strong">{site.owner}</span>
-              <span>{site.role}</span>
-              <span>{site.phone}</span>
-            </span>
-          </span>
-          <span class="face face--back">
-            <span class="face__scan">Scan to call</span>
-            <span class="face__qr" set:html={qr} />
-            <span class="face__lines face__lines--back">
-              <span class="strong">{site.phone}</span>
-              <span>{site.email}</span>
-              <span>{address}</span>
-            </span>
-          </span>
-        </span>
-      </button>
-      <a class="btn btn--light hero__save" href="/contact.vcf" download>Save to your phone</a>
-    </div>
-
-    <p class="hero__hint" aria-hidden="true">Turn the card over</p>
-
-    <figure class="hero__review">
-      <blockquote>“{site.heroReview.quote}”</blockquote>
-      <figcaption>{site.heroReview.name} · {site.heroReview.when}</figcaption>
-      <a class="hero__rating" href={site.googleReviews}>
-        <Stars size={16} />
-        <span>{site.rating.score} from {site.rating.count} Google reviews</span>
-      </a>
-    </figure>
   </div>
 </section>
-
-<script>
-  // Turn the card over on click or tap; tilt it towards the pointer on desktop.
-  const card = document.querySelector<HTMLButtonElement>("[data-card]")
-  if (card) {
-    const inner = card.firstElementChild as HTMLElement
-    let flipped = false, rx = 0, ry = 0
-    const paint = () => (inner.style.transform = `rotateX(${rx}deg) rotateY(${ry + (flipped ? 180 : 0)}deg)`)
-    card.addEventListener("click", () => {
-      flipped = !flipped
-      card.setAttribute("aria-pressed", String(flipped))
-      paint()
-    })
-    const fine = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)")
-    const hero = card.closest("section")!
-    hero.addEventListener("pointermove", e => {
-      if (!fine.matches) return
-      const r = card.getBoundingClientRect()
-      const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight
-      ry = Math.max(-1, Math.min(1, dx)) * 14
-      rx = Math.max(-1, Math.min(1, dy)) * -10
-      paint()
-    })
-    hero.addEventListener("pointerleave", () => { rx = ry = 0; paint() })
-  }
-</script>
-
-<style>
-  .hero { position: relative; overflow: hidden; isolation: isolate; padding: 0; height: 770px; min-height: 640px; max-height: calc(100svh - 76px); margin-top: 24px; background: #111; color: var(--white); }
-  .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-  .hero__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.32) 55%, rgba(0, 0, 0, 0.5)), linear-gradient(0deg, rgba(0, 0, 0, 0.5), transparent 40%); }
-
-  .hero__grid {
-    height: 100%; padding-block: 140px 64px;
-    display: grid; grid-template-columns: 1fr 276px 1fr; grid-template-rows: auto 1fr auto; column-gap: 40px;
-    grid-template-areas: "intro card ." ". card ." "hint card review";
-  }
-  .hero__intro { grid-area: intro; }
-  .hero__intro h1 { max-width: 400px; }
-  .hero__call { margin-top: 28px; height: 50px; }
-  .hero__hint { grid-area: hint; align-self: end; font-size: 15px; color: var(--on-ink); }
-  .hero__review { grid-area: review; align-self: end; justify-self: end; width: 380px; }
-  .hero__review blockquote { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; text-wrap: balance; }
-  .hero__review figcaption { margin-top: 14px; font-size: 14px; color: var(--on-ink); }
-  .hero__rating { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 16px; font-weight: 500; }
-
-  .hero__card-slot { grid-area: card; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 20px; margin-top: -96px; perspective: 1400px; }
-  .hero__save { display: none; }
-
-  /* The business card */
-  .card3d { all: unset; cursor: pointer; display: block; width: 276px; aspect-ratio: 276 / 423; border-radius: 22px; -webkit-tap-highlight-color: transparent; }
-  .card3d:focus-visible { outline: 2px solid var(--white); outline-offset: 6px; }
-  .card3d__inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .face {
-    position: absolute; inset: 0; display: flex; flex-direction: column; padding: 24px 22px;
-    border-radius: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    color: var(--ink); background: var(--paper); text-align: left;
-    box-shadow: 0 1px 0 var(--paper-edge), 0 3px 0 rgba(var(--ink-rgb), 0.18), 0 30px 60px -20px rgba(0, 0, 0, 0.6);
-  }
-  .face--back { transform: rotateY(180deg); background: var(--panel); }
-  .face__top { display: flex; justify-content: space-between; align-items: center; }
-  :global(.face__logo) { width: 26px; height: 26px; }
-  .face__status { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; }
-  .face__name { margin-top: auto; font-size: 40px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 500; }
-  .face__lines { display: flex; flex-direction: column; gap: 3px; margin-top: 22px; font-size: 13px; color: var(--ink-muted); }
-  .face__lines .strong { color: var(--ink); font-weight: 500; }
-  .face__scan { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
-  .face__qr { display: block; margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), 0.12), inset 0 1px 3px rgba(var(--ink-rgb), 0.12); }
-  .face__qr :global(svg) { width: 100%; height: auto; }
-  .face__lines--back { margin-top: auto; gap: 4px; font-size: 13px; }
-  .face__lines--back .strong { font-size: 14px; }
-  :global(.dot.is-closed) { opacity: 0.4; }
-
-  @media (max-width: 1199px) {
-    .hero__grid { grid-template-columns: 1fr 240px; grid-template-areas: "intro card" "review card" "hint card"; row-gap: 32px; padding-block: 120px 56px; }
-    .card3d { width: 240px; }
-    .hero__review { justify-self: start; width: auto; max-width: 380px; }
-    .hero__hint { display: none; }
-  }
-  @media (max-width: 809px) {
-    .hero { height: auto; max-height: none; margin-top: 12px; }
-    .hero__shade { background: rgba(0, 0, 0, 0.5); }
-    .hero__grid { grid-template-columns: 1fr; grid-template-areas: "intro" "card" "review"; padding-block: 36px 32px; row-gap: 40px; text-align: center; }
-    .hero__intro { display: flex; flex-direction: column; align-items: center; }
-    .hero__call { margin-top: 20px; }
-    .hero__card-slot { margin-top: 0; }
-    .card3d { width: min(240px, 66vw); }
-    .face__name { font-size: 34px; }
-    .hero__save { display: inline-flex; }
-    .hero__review { justify-self: stretch; max-width: none; text-align: left; }
-    .hero__review blockquote { font-size: 22px; }
-  }
-</style>

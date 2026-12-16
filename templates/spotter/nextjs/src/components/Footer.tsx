@@ -1,53 +1,33 @@
-import Link from "next/link"
-import { site, tel, address } from "@/data/site"
-import { OpenSign } from "./Status"
-import s from "./Footer.module.css"
+import { address, site, tel } from "@/data/site"
+import { weekSummary } from "@/lib/clock"
 
 export default function Footer() {
   return (
-    <footer className={`panel panel--ink ${s.footer}`}>
-      <div className="wrap">
-        <p className={`lead ${s.footerLine}`}>{site.footerLine}</p>
-        <a className={s.footerPhone} href={tel}>
-          {site.phone}
-        </a>
-
-        <div className={s.footerCols}>
-          <div>
-            <p className={s.footerStrong}>{site.business}</p>
-            <p>{address}</p>
-            <p className={`${s.footerStrong} ${s.footerStatus}`}>
-              <OpenSign />
-            </p>
-            <p>{site.credentials}</p>
+    <footer className="footer">
+      <div className="panel panel--ink" data-rise="tall">
+        <div className="inner">
+          <div className="footer__closing">
+            <p className="t-lede">{site.footerLine}</p>
+            <p className="footer__number"><a className="link-on-ink" href={tel} data-fit="">{site.phone}</a></p>
           </div>
-          <dl className={s.footerHours}>
-            {site.hoursSummary.map(([d, h]) => (
-              <div key={d}>
-                <dt>{d}</dt>
-                <dd>{h}</dd>
-              </div>
-            ))}
-          </dl>
-          <ul>
-            <li>
-              <a href={site.instagram}>Instagram</a>
-            </li>
-            <li>
-              <a href={site.googleReviews}>Google reviews</a>
-            </li>
-          </ul>
-          <ul>
-            <li>
-              <Link href="/privacy">Privacy policy</Link>
-            </li>
-            <li>
-              <Link href="/cookies">Cookies</Link>
-            </li>
-            <li>
-              <Link href="/terms">Terms</Link>
-            </li>
-          </ul>
+          <div className="footer__columns">
+            <div>
+              <p className="footer__name">{site.business}</p>
+              <p>{address}</p>
+              <p className="status" role="status" data-status="" />
+              <p>{site.credentials}</p>
+            </div>
+            <div className="week">{weekSummary.map((row) => <div key={row.days}><span>{row.days}</span><span>{row.hours}</span></div>)}</div>
+            <ul>
+              <li><a className="link-soft" href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>
+              <li><a className="link-soft" href={site.googleReviews} target="_blank" rel="noopener">Google reviews</a></li>
+            </ul>
+            <ul>
+              <li><a className="link-soft" href="/privacy">Privacy policy</a></li>
+              <li><a className="link-soft" href="/cookies">Cookies</a></li>
+              <li><a className="link-soft" href="/terms">Terms</a></li>
+            </ul>
+          </div>
         </div>
       </div>
     </footer>

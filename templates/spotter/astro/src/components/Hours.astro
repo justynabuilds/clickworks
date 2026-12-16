@@ -1,0 +1,41 @@
+---
+import { site } from "../data/site"
+import { bar, toTime, week, weekdays } from "../lib/clock"
+
+const { visit } = site
+---
+<section class="band hours" id="hours" aria-labelledby="hours-title">
+  <div class="panel" data-rise="tall">
+    <div class="inner">
+      <div class="hours__place">
+        <div class="hours__address">
+          <h2 class="t-section" id="hours-title">{site.street}, {site.area} {site.postcode}</h2>
+          <p class="t-lede">{visit.body}</p>
+          <a class="btn btn--line btn--small" href={site.mapsUrl} target="_blank" rel="noopener">Get directions</a>
+        </div>
+        <div class="hours__note t-small">
+          <p class="t-medium">{visit.hint}</p>
+          <p>{visit.hintBody}</p>
+        </div>
+      </div>
+      <div class="chart">
+        <p class="chart__notice" role="status" data-closed={JSON.stringify(site.closedDates)} hidden></p>
+        <ul class="chart__days">
+          {weekdays.map((day) => {
+            const span = week[day]
+            const size = span && bar(span)
+            return (
+              <li class="chart__day" data-day={day} data-shut={span ? undefined : ""}>
+                <p class="chart__name">{site.hours[day].day}</p>
+                <div class="chart__lane">
+                  {span && size && <p class="chart__bar" style={{ "--from": size.from, "--long": size.long }}><span>{toTime(span[0])}</span><span>{toTime(span[1])}</span></p>}
+                  <p class="chart__shut">Closed</p>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

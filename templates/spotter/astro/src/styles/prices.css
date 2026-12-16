@@ -1,0 +1,47 @@
+.prices { scroll-margin-top: 60px; }
+.prices__table { position: relative; }
+.prices__column { position: absolute; z-index: 1; top: -16px; right: 0; bottom: -16px; width: 15%; border-radius: calc(44px * var(--sq)); corner-shape: squircle; background: var(--ink); box-shadow: 0 2px 4px color-mix(in srgb, var(--ink) 26%, transparent), 0 24px 40px -24px color-mix(in srgb, var(--ink) 62%, transparent); }
+.prices__head, .price { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+.prices__head { height: 40px; align-items: start; color: var(--ink-soft); }
+.prices__head > :nth-child(1) { grid-column: span 6; padding-left: 28px; }
+.prices__head > :nth-child(2) { grid-column: span 4; }
+.prices__head > :nth-child(3) { grid-column: span 2; position: relative; z-index: 2; text-align: center; color: var(--on-ink); opacity: 0.76; }
+.prices__list { display: grid; gap: 8px; }
+
+/* Pressing a price opens the form with that answer already picked. */
+.price { position: relative; align-items: center; width: 100%; height: 104px; padding: 0; border: 0; border-radius: calc(28px * var(--sq)); corner-shape: squircle; background: var(--panel); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--hover), box-shadow var(--hover); }
+.price__name { position: relative; grid-column: span 6; padding: 0 16px 0 28px; }
+.price__name h3 span { display: block; transition: transform var(--hover); }
+.price__tick { position: absolute; left: 28px; top: 50%; display: grid; place-items: center; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: var(--ink); color: var(--on-ink); opacity: 0; transform: scale(0.7); transition: opacity var(--hover), transform var(--hover); }
+.price__detail { grid-column: span 4; padding-right: 24px; color: var(--ink-soft); }
+.price__cell { position: relative; z-index: 2; grid-column: span 2; display: flex; justify-content: center; }
+.price__chip { display: flex; align-items: flex-end; gap: 6px; padding: 10px 14px; border-radius: calc(20px * var(--sq)); corner-shape: squircle; background: var(--ink); color: var(--on-ink); white-space: nowrap; }
+.price__chip .t-caption { opacity: 0.76; }
+@media (hover: hover) {
+  .price:hover { background: var(--white); box-shadow: inset 0 0 0 1px var(--ink-18); }
+  .price:hover h3 span { transform: translateX(30px); }
+  .price:hover .price__tick { opacity: 1; transform: none; }
+}
+.price:active { background: var(--white); box-shadow: inset 0 0 0 1px var(--ink-18); }
+.price:active h3 span { transform: translateX(30px); }
+.price:active .price__tick { opacity: 1; transform: scale(0.94); }
+.price:focus-visible { outline-offset: -4px; }
+
+@media (max-width: 1199.98px) {
+  .prices__column { width: 23%; }
+  .prices__head > :nth-child(1), .price__name { grid-column: span 5; }
+  .prices__head > :nth-child(3), .price__cell { grid-column: span 3; }
+  .price__chip { padding: 10px 12px; }
+}
+@media (max-width: 809.98px) {
+  .prices__column { top: -12px; bottom: -12px; width: 23%; border-radius: calc(32px * var(--sq)); }
+  .prices__head, .price { column-gap: 8px; }
+  .prices__head > :nth-child(1) { grid-column: span 9; padding-left: 18px; }
+  .prices__head > :nth-child(2) { display: none; }
+  .price { grid-template-rows: auto auto; row-gap: 6px; height: auto; min-height: 96px; padding: 16px 0; border-radius: calc(24px * var(--sq)); }
+  .price__name { grid-column: 1 / span 9; align-self: end; padding: 0 12px 0 18px; }
+  .price__tick { left: 18px; }
+  .price__detail { grid-column: 1 / span 9; grid-row: 2; align-self: start; padding: 0 12px 0 18px; font-size: 14px; line-height: 1.35; }
+  .price__cell { grid-column: 10 / span 3; grid-row: 2; }
+  .price__chip { flex-direction: column; align-items: center; gap: 3px; padding: 6px; }
+}

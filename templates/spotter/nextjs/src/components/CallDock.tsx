@@ -1,17 +1,13 @@
-import Link from "next/link"
 import { site, tel } from "@/data/site"
-import s from "./CallDock.module.css"
 
-/** Stays at the bottom of the screen on a phone. */
 export default function CallDock() {
   return (
-    <div className={s.dock} aria-label="Quick contact">
-      <a className="btn btn--ink" href={tel}>
-        Call {site.phone}
-      </a>
-      <Link className="btn btn--light" href="/#contact">
-        Call me back
-      </Link>
-    </div>
+    <>
+      <div className="fade" aria-hidden="true"><i /><i /><i /><b></b></div>
+      <div className="dock">
+        <a className="btn btn--ink btn--small" href={tel}>Call {site.phone}</a>
+        <a className="btn btn--line btn--small" href="/#contact">Call me back</a>
+      </div>
+    </>
   )
 }

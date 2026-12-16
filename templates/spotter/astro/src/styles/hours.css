@@ -1,0 +1,32 @@
+.hours { scroll-margin-top: 60px; }
+.hours .inner, .enquiry .inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; align-items: stretch; }
+.hours__place { display: flex; flex-direction: column; justify-content: space-between; }
+.hours__address { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.hours__address > :not(.btn) { max-width: 480px; }
+.hours__address .btn { margin-top: 6px; }
+.hours__note { padding-top: 40px; }
+.hours__note p + p { max-width: 440px; color: var(--ink-soft); }
+
+/* The week, drawn to scale */
+.chart { container-type: inline-size; width: 100%; font-size: 14px; line-height: 1.3; letter-spacing: -0.006em; font-variant-numeric: tabular-nums; }
+.chart__notice { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.chart__notice::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.chart__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; min-height: 400px; }
+.chart__day { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; min-width: 0; text-align: center; }
+.chart__name { font-size: 1.07em; line-height: 1.3; font-weight: 500; white-space: nowrap; color: var(--ink-soft); }
+.chart__lane { position: relative; min-width: 0; }
+.chart__bar { position: absolute; left: 0; right: 0; top: calc(var(--from) * 1%); height: calc(var(--long) * 1%); display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 14px 2px; border-radius: 24px; corner-shape: squircle; font-weight: 500; line-height: 1.3; background: var(--white); color: var(--ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 7%, transparent), 0 8px 16px -10px color-mix(in srgb, var(--ink) 20%, transparent); }
+.chart__shut { position: absolute; left: 0; right: 0; top: 14px; line-height: 1.3; font-weight: 500; color: var(--ink-soft); }
+.chart__day[data-today] .chart__name { font-weight: 700; color: var(--ink); }
+.chart__day[data-today] .chart__bar { background: var(--ink); color: var(--on-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 0 0 1px color-mix(in srgb, var(--ink) 90%, #000), 0 0 0 3px var(--ink-11), 0 8px 18px -6px var(--ink-30); }
+.chart__day[data-shut] .chart__bar, .chart__day:not([data-shut]) .chart__shut { display: none; }
+@container (max-width: 520px) {
+  .chart__days { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; }
+  .chart__day { grid-template-rows: none; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; }
+  .chart__lane { height: 50px; }
+  .chart__bar { top: 0; left: calc(var(--from) * 1%); right: auto; width: calc(var(--long) * 1%); height: 100%; min-width: 112px; flex-direction: row; padding: 0 14px; border-radius: 20px; }
+  .chart__shut { top: 50%; transform: translateY(-50%); padding-left: 14px; }
+}
+@media (max-width: 1199.98px) {
+  .hours .inner, .enquiry .inner { grid-template-columns: minmax(0, 1fr); }
+}

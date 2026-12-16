@@ -1,41 +1,36 @@
 import { site } from "@/data/site"
-import Icon from "./Icon"
-import Stars from "./Stars"
-import s from "./Reviews.module.css"
+import SectionTitle from "@/components/SectionTitle"
+import Stars from "@/components/Stars"
+
+const { rating, reviews } = site
 
 export default function Reviews() {
   return (
-    <section id="reviews" className="section wrap" aria-labelledby="reviews-title">
-      <div className={s.head}>
-        <div>
-          <span className="kicker">
-            <Icon name="star" size={14} />
-          </span>
-          <h2 id="reviews-title" className="h2">
-            What clients say
-          </h2>
+    <section className="section reviews" id="reviews" aria-labelledby="reviews-title">
+      <div className="inner">
+        <div className="reviews__head" data-rise="">
+          <SectionTitle icon="star" id="reviews-title">What clients say</SectionTitle>
+          <a className="link t-small" href={site.googleReviews} target="_blank" rel="noopener">Read all {rating.count} on Google</a>
         </div>
-        <a className={s.more} href={site.googleReviews}>
-          Read all {site.rating.count} on Google
-        </a>
-      </div>
-
-      <div className={s.grid}>
-        <div className={`${s.score} rise`}>
-          <p className={s.scoreNum}>{site.rating.score}</p>
-          <div>
-            <Stars size={18} />
-            <p className={s.scoreFrom}>from {site.rating.count} Google reviews</p>
+        <div className="reviews__row">
+          <div data-rise="">
+            <div className="rating">
+              <p className="t-display">{rating.score}</p>
+              <div>
+                <Stars />
+                <p className="t-caption">from {rating.count} Google reviews</p>
+              </div>
+            </div>
           </div>
+          {reviews.map((review, i) => (
+            <div key={review.name} data-rise="" style={{ "--wait": `${(i + 1) * 0.08}s` }}>
+              <figure className="review">
+                <blockquote className="t-tile">“{review.quote}”</blockquote>
+                <figcaption className="who t-caption"><span>{review.name}</span><span aria-hidden="true">·</span><span>{review.when}</span></figcaption>
+              </figure>
+            </div>
+          ))}
         </div>
-        {site.reviews.map((r) => (
-          <figure className={`${s.review} paper-card rise`} key={r.name}>
-            <blockquote className="h3">“{r.quote}”</blockquote>
-            <figcaption className="small">
-              {r.name} · {r.when}
-            </figcaption>
-          </figure>
-        ))}
       </div>
     </section>
   )

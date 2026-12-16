@@ -1,6 +1,0 @@
-.missing { padding-block: 160px 200px; max-width: 760px; margin-left: 0; }
-.missing :global(.display) { margin-top: 16px; font-size: 72px; }
-.missing :global(.lead) { margin-top: 24px; max-width: 440px; }
-.missingActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
-@media (min-width: 1440px) { .missing { margin-left: calc((100vw - var(--page)) / 2 - var(--gutter)); } }
-@media (max-width: 809px) { .missing { padding-block: 80px 120px; } .missing :global(.display) { font-size: 44px; } }

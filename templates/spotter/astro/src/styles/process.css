@@ -1,0 +1,41 @@
+/* What happens after someone gets in touch, as one row of sound bars. src/scripts/process.ts plays it. */
+.process .inner { gap: 56px; }
+.process__top { display: flex; align-items: flex-end; justify-content: space-between; }
+.process__end { display: flex; justify-content: flex-end; }
+
+.player { display: grid; grid-template-columns: minmax(0, 1fr); container-type: inline-size; color: var(--on-ink); }
+.player__lines { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.player__line { grid-area: 1 / 1; min-width: 0; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 0.42s var(--ease), transform 0.42s var(--ease); }
+.player__line.on { opacity: 1; transform: none; pointer-events: auto; }
+.player__who { display: block; margin: 0 0 14px; color: var(--on-ink-soft); }
+.player__words { max-width: 19em; }
+.player__line.soft .player__words { color: var(--on-ink-soft); }
+.player__row { display: grid; grid-template-columns: 50px minmax(0, 1fr); column-gap: clamp(14px, 2cqw, 28px); align-items: center; margin-top: clamp(36px, 5cqw, 64px); }
+.player__toggle { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 20px; corner-shape: squircle; background: var(--white); color: var(--ink); cursor: pointer; transition: background-color var(--hover); -webkit-tap-highlight-color: transparent; }
+.player__toggle:hover { background: var(--panel); }
+.player__toggle svg { width: 18px; height: 18px; }
+.player__toggle:not([data-state="playing"]) [data-icon="pause"], .player__toggle:not([data-state="paused"]) [data-icon="play"], .player__toggle:not([data-state="ended"]) [data-icon="again"] { display: none; }
+.player__toggle:focus-visible, .player__bars:focus-visible, .player__point:focus-visible { outline: 2px solid var(--on-ink); outline-offset: 3px; border-radius: 8px; }
+.player__bars { display: block; width: 100%; height: 72px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.player__points { grid-column: 2; display: grid; grid-template-columns: var(--shares); column-gap: 10px; margin-top: 16px; }
+.player__points li { min-width: 0; }
+.player__point { display: block; width: 100%; padding: 2px 0 0; border: 0; background: none; text-align: left; cursor: pointer; user-select: none; opacity: 0.62; transition: opacity var(--hover); -webkit-tap-highlight-color: transparent; }
+.player__point:hover { opacity: 0.86; }
+.player__point.on { opacity: 1; }
+.player__point span { display: block; }
+.player__point span + span { margin-top: 3px; color: var(--on-ink-soft); text-wrap: balance; }
+@container (max-width: 620px) {
+  .player__points { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 18px 14px; margin-top: 22px; }
+}
+@media (max-width: 1199.98px) {
+  .process .inner { gap: 48px; }
+}
+@media (max-width: 809.98px) {
+  .process .inner { gap: 36px; }
+  .process__top { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; }
+  .process__end { justify-content: flex-start; }
+  .player__words { font-size: 34px; letter-spacing: -0.03em; }
+}
+/* Without JavaScript every line is simply listed. */
+html:not(.js) .player__line { grid-area: auto; opacity: 1; transform: none; margin-bottom: 24px; }
+html:not(.js) .player__row { display: none; }

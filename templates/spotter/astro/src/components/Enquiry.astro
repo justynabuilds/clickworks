@@ -1,0 +1,26 @@
+---
+import { site, tel } from "../data/site"
+import EnquiryForm from "./EnquiryForm.astro"
+
+const { booking } = site
+---
+<section class="band enquiry" aria-labelledby="enquiry-title">
+  <div class="panel panel--ink" id="contact" data-rise="tall">
+    <div class="inner">
+      <div class="enquiry__intro">
+        <div class="enquiry__title">
+          <h2 class="t-section" id="enquiry-title">{booking.title}</h2>
+          <p class="t-lede">{booking.body}</p>
+        </div>
+        <div class="enquiry__reach">
+          <div class="enquiry__open">
+            <p class="t-lede" data-open-line>&nbsp;</p>
+            <p class="enquiry__time" data-open-time>&nbsp;</p>
+          </div>
+          <a class="link-on-ink t-item" href={tel}>Or call {site.phone}</a>
+        </div>
+      </div>
+      <EnquiryForm />
+    </div>
+  </div>
+</section>

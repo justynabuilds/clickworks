@@ -11,7 +11,7 @@ facts:
 
 ## Who I am
 
-I’m Callum Reid, a personal trainer working on my own as Callum Reid Coaching, at 18 Burton Road, Kelham Island, Sheffield S3 8BX. I decide how your information is used, so under UK data protection law I’m responsible for it. You can reach me at hello@callumreid.example or on 07700 900382.
+I’m Callum Reid, a personal trainer working on my own as Callum Reid Coaching, at 18 Burton Road, Kelham Island, Sheffield S3 8BX. I decide how your information is used, so under UK data protection law I’m responsible for it. You can reach me at hello@callumreid.co.uk or on 07700 900382.
 
 ## When you use the form
 
@@ -42,7 +42,7 @@ I keep each thing only as long as I need it:
 
 ## Your rights
 
-You can ask me for a copy of what I hold about you, and ask me to correct it, delete it, stop using it or send it to someone else. It’s free, and I’ll reply within a month. Email hello@callumreid.example.
+You can ask me for a copy of what I hold about you, and ask me to correct it, delete it, stop using it or send it to someone else. It’s free, and I’ll reply within a month. Email hello@callumreid.co.uk.
 
 ## If you’re unhappy
 

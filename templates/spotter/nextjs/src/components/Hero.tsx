@@ -1,85 +1,42 @@
-import Image from "next/image"
-import { site, tel, address } from "@/data/site"
-import { svg } from "@/lib/svg"
-import BusinessCard from "./BusinessCard"
-import Logo from "./Logo"
-import Stars from "./Stars"
-import { OpenSign } from "./Status"
-import s from "./Hero.module.css"
+import { site, tel } from "@/data/site"
+import BusinessCard from "@/components/BusinessCard"
+import Stars from "@/components/Stars"
+
+const { hero, heroReview: review, rating } = site
 
 export default function Hero() {
-  const words = site.business.split(" ")
   return (
-    <section className={`${s.hero} panel`} aria-labelledby="hero-title">
-      <Image className={s.heroPhoto} src={site.hero.photo} alt="" preload sizes="100vw" />
-      <div className={s.heroShade} aria-hidden="true" />
-
-      <div className={`${s.heroGrid} wrap`}>
-        <div className={s.heroIntro}>
-          <h1 id="hero-title" className="display">
-            {site.hero.title}
-          </h1>
-          <a className={`btn btn--light ${s.heroCall}`} href={tel}>
-            Call {site.phone}
-          </a>
+    <section className="hero">
+      <div className="hero__stage">
+        <img className="hero__photo" src={hero.photo.src} alt={hero.photoAlt} width="2048" height="1365" fetchPriority="high" />
+        <div className="hero__shade" />
+        <div className="hero__shade hero__shade--low" />
+        <div className="hero__inner">
+          <div className="hero__words">
+            <div className="hero__title" data-rise="now" style={{ "--wait": "0.05s" }}>
+              <h1 className="t-hero">{hero.title}</h1>
+              <a className="btn btn--line" href={tel}>Call {site.phone}</a>
+            </div>
+            <div className="hero__turn" data-rise="now" style={{ "--wait": "0.2s" }}>
+              <button className="btn btn--text" type="button" data-turn-card="">Turn the card over</button>
+            </div>
+          </div>
+          <div className="hero__card" data-rise="now" style={{ "--wait": "0.12s" }}>
+            <BusinessCard />
+            <div className="hero__ground" aria-hidden="true"><i /><i /></div>
+            <a className="btn btn--line hero__save" href="/contact.vcf" download data-save-card="">Save to your phone</a>
+          </div>
+          <div className="hero__proof" data-rise="now" style={{ "--wait": "0.2s" }}>
+            <figure className="hero__review">
+              <blockquote className="t-tile">“{review.quote}”</blockquote>
+              <figcaption className="who t-caption"><span>{review.name}</span><span aria-hidden="true">·</span><span>{review.when}</span></figcaption>
+              <div className="hero__rating">
+                <Stars />
+                <a className="link-on-ink t-small t-medium" href={site.googleReviews} target="_blank" rel="noopener">{rating.score} from {rating.count} Google reviews</a>
+              </div>
+            </figure>
+          </div>
         </div>
-
-        <div className={s.heroCardSlot}>
-          <BusinessCard
-            front={
-              <>
-                <span className={s.faceTop}>
-                  <Logo size={26} tile={false} className={s.faceLogo} />
-                  <span className={s.faceStatus}>
-                    <OpenSign />
-                  </span>
-                </span>
-                <span className={s.faceName}>
-                  {words.slice(0, -1).join(" ")}
-                  <br />
-                  {words.at(-1)}
-                </span>
-                <span className={s.faceLines}>
-                  <span className={s.strong}>{site.tagline}</span>
-                  <span className={s.strong}>{site.owner}</span>
-                  <span>{site.role}</span>
-                  <span>{site.phone}</span>
-                </span>
-              </>
-            }
-            back={
-              <>
-                <span className={s.faceScan}>Scan to call</span>
-                <span className={s.faceQr} dangerouslySetInnerHTML={svg("qr")} />
-                <span className={`${s.faceLines} ${s.faceLinesBack}`}>
-                  <span className={s.strong}>{site.phone}</span>
-                  <span>{site.email}</span>
-                  <span>{address}</span>
-                </span>
-              </>
-            }
-          />
-          <a className={`btn btn--light ${s.heroSave}`} href="/contact.vcf" download>
-            Save to your phone
-          </a>
-        </div>
-
-        <p className={s.heroHint} aria-hidden="true">
-          Turn the card over
-        </p>
-
-        <figure className={s.heroReview}>
-          <blockquote>“{site.heroReview.quote}”</blockquote>
-          <figcaption>
-            {site.heroReview.name} · {site.heroReview.when}
-          </figcaption>
-          <a className={s.heroRating} href={site.googleReviews}>
-            <Stars size={16} />
-            <span>
-              {site.rating.score} from {site.rating.count} Google reviews
-            </span>
-          </a>
-        </figure>
       </div>
     </section>
   )

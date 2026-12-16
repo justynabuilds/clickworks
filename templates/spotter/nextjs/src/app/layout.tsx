@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next"
 import { Nothing_You_Could_Do, Rethink_Sans } from "next/font/google"
 import type { ReactNode } from "react"
-import "./globals.css"
+import "@/styles/all.css"
 import { site } from "@/data/site"
 import CallDock from "@/components/CallDock"
 import Footer from "@/components/Footer"
+import Motion from "@/components/Motion"
 import Nav from "@/components/Nav"
+import { clockScript } from "@/lib/clock"
 
 const rethink = Rethink_Sans({ subsets: ["latin"], variable: "--font-rethink" })
 const hand = Nothing_You_Could_Do({ subsets: ["latin"], weight: "400", variable: "--font-hand", preload: false })
@@ -40,16 +42,18 @@ const schema = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB" className={`${rethink.variable} ${hand.variable}`} data-scroll-behavior="smooth">
+    <html lang="en-GB" className={`${rethink.variable} ${hand.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: clockScript }} />
+      </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-        <a className="sr-only" href="#main">
-          Skip to content
-        </a>
+        <a className="sr-only" href="#main">Skip to content</a>
         <Nav />
         <main id="main">{children}</main>
         <Footer />
         <CallDock />
+        <Motion />
       </body>
     </html>
   )

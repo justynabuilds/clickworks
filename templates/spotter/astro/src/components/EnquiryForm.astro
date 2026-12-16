@@ -1,0 +1,87 @@
+---
+import { site, tel } from "../data/site"
+
+const { booking } = site
+---
+<div class="form" data-step="0">
+  <div class="form__card">
+    <form class="form__face form__front" method="post" action={site.formEndpoint || undefined} data-demo={site.formEndpoint ? undefined : ""}>
+      <div class="form__top">
+        <button class="form__return" type="button">Back</button>
+        <p class="form__progress" aria-live="polite"><span data-count>Step 1 of 3</span><span class="form__pips" aria-hidden="true"><i></i><i></i><i></i></span></p>
+      </div>
+      <div class="form__steps">
+        <div class="form__step" data-on>
+          <h3 class="form__question" tabindex="-1">{booking.question}</h3>
+          <div class="form__choices">
+            {booking.choices.map((choice) => (
+              <button class="option" type="button" value={choice.label} aria-pressed="false"><b>{choice.label}</b>{choice.detail && <small>{choice.detail}</small>}</button>
+            ))}
+          </div>
+        </div>
+        <div class="form__step">
+          <h3 class="form__question" tabindex="-1">When suits you?</h3>
+          <div class="form__soon"></div>
+          <p class="form__label form__label--days">Or pick a day</p>
+          <div class="form__days"></div>
+          <div class="form__times" role="group" aria-label="What time?"></div>
+        </div>
+        <div class="form__step">
+          <h3 class="form__question" tabindex="-1">How can I reach you?</h3>
+          <div class="form__replies" role="group" aria-label="Reply by">
+            {booking.replies.map((reply, i) => (
+              <button class="option" type="button" value={reply.label} aria-pressed={i === 0 ? "true" : "false"} data-say={reply.say} data-send={reply.send}><b>{reply.label}</b></button>
+            ))}
+          </div>
+          <div class="form__fields">
+            <div class="form__pair form__pair--always">
+              <div data-field>
+                <label class="form__label" for="name" data-wrong-text="Please add your name.">Your name</label>
+                <input type="text" id="name" name="Name" autocomplete="name" required />
+              </div>
+              <div data-field>
+                <label class="form__label" for="phone" data-wrong-text="Please add a number I can call.">Phone number</label>
+                <input type="tel" id="phone" name="Phone" autocomplete="tel" required />
+              </div>
+            </div>
+            <div class="form__pair">
+              <div data-field>
+                <label class="form__label" for="postcode" data-wrong-text="Please fill this in.">Postcode</label>
+                <input type="text" id="postcode" name="Postcode" autocomplete="postal-code" required />
+              </div>
+              <div>
+                <label class="form__label" for="message">What would you like to work on?</label>
+                <textarea id="message" name="Message" rows="1"></textarea>
+              </div>
+            </div>
+            <div class="form__foot">
+              <div data-field>
+                <label class="form__agree">
+                  <input type="checkbox" name="Agreed" value="Yes" required />
+                  <span><span data-wrong-text="Please tick this so I can reply.">I agree to be contacted about this.</span> <a class="link" href="/privacy" target="_blank">How I use your details</a></span>
+                </label>
+              </div>
+              <button class="btn btn--ink" type="submit">{booking.replies[0].send}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="form__note" role="status" data-fail={`That didn’t send. Please try again, or call me on ${site.phone}.`}>Takes under a minute. I only use your number to get back to you.</p>
+      <input type="hidden" name="Interested in" />
+      <input type="hidden" name="When" />
+      <input type="hidden" name="Reply by" value={booking.replies[0].label} />
+    </form>
+    <div class="form__face form__back" inert>
+      <p class="form__business">{site.business}</p>
+      <div class="form__thanks">
+        <p tabindex="-1">Thanks.</p>
+        <p></p>
+      </div>
+      <div class="form__answers"></div>
+      <div class="form__next">
+        <span>Need me sooner? <a href={tel}>{site.phone}</a></span>
+        <a class="btn btn--ink" href="/contact.vcf" download>Save my number</a>
+      </div>
+    </div>
+  </div>
+</div>

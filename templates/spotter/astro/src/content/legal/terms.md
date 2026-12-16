@@ -41,7 +41,7 @@ I don’t diagnose or treat injuries, and I don’t promise results: what change
 
 ## If something goes wrong
 
-Please tell me first, by email or phone, and I’ll do my best to put it right. You can reach me at hello@callumreid.example or on 07700 900382.
+Please tell me first, by email or phone, and I’ll do my best to put it right. You can reach me at hello@callumreid.co.uk or on 07700 900382.
 
 ## This website
 

@@ -1,24 +1,20 @@
-import Image from "next/image"
 import { site } from "@/data/site"
-import s from "./About.module.css"
+
+const { about } = site
 
 export default function About() {
   return (
-    <section className={`section wrap ${s.about}`} aria-label={`About ${site.owner}`}>
-      <p className={s.aboutText}>{site.about.text}</p>
-      <figure className={`${s.print} rise`}>
-        <div className={s.printPhoto}>
-          {/* the photo is wider than its frame, so it's asked for larger than the frame is */}
-          <Image src={site.about.photo} alt={site.about.photoAlt} sizes="760px" />
-          <span className={s.printSign} aria-hidden="true">
-            {site.firstName}
-          </span>
-        </div>
-        <figcaption>
-          <span>{site.owner}</span>
-          <span>{site.role}</span>
-        </figcaption>
-      </figure>
+    <section className="section about" aria-label={`About ${site.owner}`}>
+      <div className="inner">
+        <p className="about__text t-statement" data-rise="">{about.text}</p>
+        <figure className="print" data-rise="" style={{ "--wait": "0.1s" }}>
+          <div className="print__photo">
+            <img src={about.photo.src} alt={about.photoAlt} width="2048" height="1365" loading="lazy" />
+            <span className="print__sign" aria-hidden="true">{site.firstName}</span>
+          </div>
+          <figcaption className="t-caption"><span>{site.owner}</span><span className="soft">{site.role}</span></figcaption>
+        </figure>
+      </div>
     </section>
   )
 }

@@ -1,13 +1,11 @@
 ---
-// Phosphor icons, inlined at build time so no icon script ships to the browser.
-import { readFileSync } from "node:fs"
-import { createRequire } from "node:module"
+import { icon, type IconName } from "../lib/icons"
 
-interface Props { name: string; weight?: "regular" | "bold" | "fill"; size?: number; class?: string; label?: string }
-const { name, weight = "regular", size = 16, class: cls, label } = Astro.props
-const require = createRequire(import.meta.url)
-const file = require.resolve(`@phosphor-icons/core/assets/${weight}/${name}${weight === "regular" ? "" : "-" + weight}.svg`)
-const svg = readFileSync(file, "utf8")
-  .replace("<svg ", `<svg width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} ${cls ? `class="${cls}"` : ""} `)
+interface Props { name: IconName; size: number; class?: string }
+const { name, size, class: className } = Astro.props
+const { line, solid, weight = 1.5 } = icon(name)
 ---
-<Fragment set:html={svg} />
+<svg class={className} viewBox="0 0 24 24" width={size} height={size} fill="none" aria-hidden="true">
+  <path d={line} stroke="currentColor" stroke-width={weight} stroke-linecap="round" stroke-linejoin="round" />
+  {solid && <path d={solid} fill="currentColor" />}
+</svg>

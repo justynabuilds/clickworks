@@ -1,0 +1,26 @@
+---
+import { site } from "../data/site"
+import Icon from "./Icon.astro"
+import SectionTitle from "./SectionTitle.astro"
+---
+<section class="section questions" id="faq" aria-labelledby="faq-title">
+  <div class="inner">
+    <div class="questions__intro" data-rise>
+      <SectionTitle icon="question" id="faq-title">Questions</SectionTitle>
+      <p class="t-lede">{site.faqIntro}</p>
+    </div>
+    <div class="questions__list" data-rise="tall" style={{ "--wait": "0.08s" }}>
+      {site.faq.map((item, i) => (
+        <>
+          <h3 data-rise="tall">
+            <button class="question t-question" type="button" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`answer-${i}`}>
+              <span>{item.q}</span>
+              <span class="question__chip"><Icon name="plus" size={16} /></span>
+            </button>
+          </h3>
+          <div class="answer" id={`answer-${i}`} data-open={i === 0 ? "" : undefined}><p class="t-lede" data-rise={i === 0 ? "tall" : undefined}>{item.a}</p></div>
+        </>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { legalPage, legalPages } from "@/lib/legal"
-import s from "./legal.module.css"
 
 type Props = { params: Promise<{ legal: string }> }
 
@@ -18,26 +17,30 @@ export default async function Legal({ params }: Props) {
   const { title, intro, updated, facts, html } = legalPage((await params).legal)
   return (
     <>
-      <section className={`wrap ${s.legalHead}`}>
-        <h1 className={`h2 ${s.legalTitle}`}>{title}</h1>
-        <div>
-          <p className="lead">{intro}</p>
-          <p className={`small ${s.legalUpdated}`}>Last updated {updated}</p>
+      <section className="legal-head">
+        <div className="inner">
+          <h1 className="t-hero">{title}</h1>
+          <div>
+            <p className="t-lede">{intro}</p>
+            <p className="t-small soft">Last updated {updated}</p>
+          </div>
         </div>
       </section>
-
-      <section className={`panel panel--soft ${s.facts}`} aria-label="In short">
-        <dl className={`wrap ${s.factsGrid}`}>
-          {facts.map((f) => (
-            <div key={f.q}>
-              <dt className="small">{f.q}</dt>
-              <dd>{f.a}</dd>
-            </div>
-          ))}
-        </dl>
+      <section className="legal-short" aria-label="In short">
+        <div className="panel">
+          <dl className="inner">
+            {facts.map((fact) => (
+              <div key={fact.q}>
+                <dt className="t-small t-medium soft">{fact.q}</dt>
+                <dd className="t-item">{fact.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
-
-      <article className={`wrap ${s.prose}`} dangerouslySetInnerHTML={{ __html: html }} />
+      <section className="legal-text">
+        <div className="inner" dangerouslySetInnerHTML={{ __html: html }} />
+      </section>
     </>
   )
 }

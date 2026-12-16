@@ -20,22 +20,25 @@ npm run start    # runs the build
 | To change | Edit |
 | --- | --- |
 | Name, phone, address, prices, reviews, hours, questions: nearly every word | `src/data/site.ts` |
-| Colours, spacing, shadows | the `:root` block at the top of `src/app/globals.css` |
+| Colours, corners, shadows | the `:root` block at the top of `src/styles/base.css` |
+| Text sizes and buttons | the rest of `src/styles/base.css` |
 | Fonts | `src/app/layout.tsx` |
 | Privacy, cookies, terms | `src/content/legal/*.md` |
 | Photos | `src/images/` |
 | The small icon and the picture shown when the site is shared | `src/app/icon.jpg`, `apple-icon.jpg` and `opengraph-image.jpg` |
-| One section's layout | `src/components/<Section>.tsx` and its `.module.css` |
+| One section's layout | `src/components/<Section>.tsx`, styled in `src/styles/<section>.css` |
+| Your symbol, in the logo and on the card | `trade` in `src/lib/icons.ts` |
+| Movement | `src/scripts/`, one small file for each part |
 
 The order of the sections is in `src/app/page.tsx`. Delete a line there to remove one.
 
 ## Good to know
 
-- **Open or closed** is worked out in the visitor's browser from `hours` and `timeZone` in `site.ts`.
-- **The business card** turns over. Its back has a QR code that dials the phone number: make a new `src/assets/qr.svg` when you change the number.
+- **Open or closed** is worked out in the visitor's browser from `hours` and `timeZone` in `site.ts`. Add holidays to `closedDates` and they show from four weeks before.
+- **The business card** turns over. Your name is sized to fit, and the two codes on the back are made from `site.ts`: one dials your number, the other saves your details to a phone.
 - **The map** is a drawing of Sheffield, `src/assets/map.svg`. Swap it for your own town.
-- **"Save to your phone"** downloads a contact card made from `site.ts`.
-- **The booking form** still works as one long form without JavaScript.
+- **The booking form** offers the next four days you're open. Pressing a price opens it with that answer picked.
+- **Without JavaScript** everything can still be read and the form still sends. People who ask their device for less motion get a still page.
 
 ## Before you go live
 

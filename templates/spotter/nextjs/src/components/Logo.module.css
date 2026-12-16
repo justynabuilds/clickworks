@@ -1,6 +1,0 @@
-.logo {
-  display: grid; place-items: center; flex: none;
-  width: var(--s); height: var(--s); border-radius: calc(var(--s) * 0.27);
-  background: var(--ink); color: var(--white); box-shadow: var(--button-shadow);
-}
-.logo svg { width: 60%; height: 60%; }

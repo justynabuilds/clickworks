@@ -1,0 +1,49 @@
+---
+import { address, site } from "../data/site"
+import { card } from "../lib/card"
+import Icon from "./Icon.astro"
+
+const { pose } = card
+---
+<div class="card" role="group" aria-label={card.label} style={{ "--cut": card.cut }}>
+  <div class="card__scale" aria-hidden="true">
+    <div class="card__drop" style={{ transform: pose.drop }}></div>
+    <svg class="card__plies" viewBox="0 0 55 85">
+      {pose.layers.map((d, i) => <path d={d} fill={i === 1 ? "var(--ink)" : "var(--edge)"} />)}
+    </svg>
+    <div class="card__box" style={{ transform: pose.box }}>
+      <div class="card__face card__face--front">
+        <div class="card__print">
+          <div class="card__symbol"><Icon name="trade" size={24} /></div>
+          <p class="card__status" style={card.statusStyle}></p>
+          {card.name.map((line) => <p class="card__name" style={line.style}>{line.text}</p>)}
+          <div class="card__lines" style={card.frontStyle}>
+            <b>{site.tagline}</b>
+            {card.owner && <b>{card.owner}</b>}
+            <span>{site.role}</span>
+            <span>{site.phone}</span>
+          </div>
+        </div>
+        <svg class="card__line" viewBox="0 0 55 85" preserveAspectRatio="none"><polygon points={card.edge} /></svg>
+        <div class="card__shade"></div>
+      </div>
+      <div class="card__face card__face--back">
+        <div class="card__print">
+          <p class="card__scan" style={card.scanStyle} data-for="call">Scan to call</p>
+          <p class="card__scan" style={card.scanStyle} data-for="save">Scan to save</p>
+          <div class="card__window"></div>
+          <svg class="card__qr" viewBox={`0 0 ${card.call.size} ${card.call.size}`} shape-rendering="crispEdges" data-for="call"><path d={card.call.d} fill="currentColor" /></svg>
+          <svg class="card__qr" viewBox={`0 0 ${card.save.size} ${card.save.size}`} shape-rendering="crispEdges" data-for="save"><path d={card.save.d} fill="currentColor" /></svg>
+          <div class="card__lines" style={card.backStyle}>
+            <b>{site.phone}</b>
+            <span>{card.mailbox}@<wbr />{card.domain}</span>
+            <span>{address}</span>
+          </div>
+        </div>
+        <svg class="card__line" viewBox="0 0 55 85" preserveAspectRatio="none"><polygon points={card.edge} /></svg>
+        <div class="card__shade"></div>
+      </div>
+    </div>
+  </div>
+  <button class="card__turn" type="button" aria-label="Turn the card over"></button>
+</div>

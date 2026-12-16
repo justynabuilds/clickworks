@@ -1,0 +1,43 @@
+/* The business card: a thick card, 55 by 85 mm, in real 3D. --u is one millimetre.
+   src/lib/card.ts works out the layout and src/scripts/card.ts turns it. */
+.card { position: relative; flex: none; width: 274px; height: 424px; container-type: inline-size; --u: calc(100cqw / 55); }
+.card__scale { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
+/* Drawn at twice the size and shown at half, so the text stays sharp while it turns. */
+.card[data-live] .card__scale { width: 200%; height: 200%; transform: scale(0.5); }
+.card[data-live] .card__drop, .card[data-live] .card__box { zoom: 2; }
+.card__drop {
+  --shade: color-mix(in srgb, var(--ink) 45%, #000);
+  position: absolute; inset: 0; transform-style: preserve-3d; border-radius: calc(var(--u) * 4); background: rgb(20 30 50 / 0.02);
+  box-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 1) color-mix(in srgb, var(--shade) 30%, transparent), 0 calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * -0.6) color-mix(in srgb, var(--shade) 22%, transparent), 0 calc(var(--u) * 10) calc(var(--u) * 20) calc(var(--u) * -3) color-mix(in srgb, var(--shade) 26%, transparent);
+}
+.card__plies { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.card__box { position: absolute; inset: 0; transform-style: preserve-3d; }
+.card__face { position: absolute; inset: 0; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; clip-path: var(--cut); background: var(--paper); transform: translateZ(calc(var(--u) * 2.5)); }
+.card__face--back { background: var(--panel); transform: rotateY(180deg) translateZ(calc(var(--u) * 2.5)); }
+.card__print { position: absolute; left: 0; top: 0; width: calc(var(--u) * 55); height: calc(var(--u) * 85); color: var(--ink); }
+.card__print p { text-wrap: balance; }
+.card__symbol { position: absolute; left: calc(var(--u) * 4.6); top: calc(var(--u) * 4.6); width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); }
+.card__symbol svg { width: 100%; height: 100%; }
+.card__status { position: absolute; right: calc(var(--u) * 4.6); display: flex; align-items: baseline; gap: calc(var(--u) * 1.2); font-weight: 500; line-height: 1.2; letter-spacing: -0.008em; white-space: nowrap; visibility: hidden; }
+.card__status::before { content: ""; align-self: center; width: calc(var(--u) * 1.2); height: calc(var(--u) * 1.2); border-radius: 50%; background: color-mix(in srgb, var(--ink) 45%, #fff); }
+.card__status::after { content: var(--status); }
+html[data-status] .card__status { visibility: visible; }
+html[data-status="open"] .card__status::before { background: var(--ink); }
+.card__name { position: absolute; font-weight: 500; line-height: 1; letter-spacing: -0.045em; white-space: nowrap; }
+.card__lines { position: absolute; left: calc(var(--u) * 4.6); width: calc(var(--u) * 45.8); line-height: 1.46; letter-spacing: -0.008em; }
+.card__lines b { display: block; font-weight: 500; }
+.card__lines span { display: block; color: color-mix(in srgb, var(--ink) 72%, var(--paper)); text-wrap: balance; overflow-wrap: anywhere; }
+.card__scan { position: absolute; left: calc(var(--u) * 4.6); top: calc(var(--u) * 4.6); font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
+/* The code sits on a paper window, cut through the ink to the card's core. */
+.card__window { position: absolute; left: calc(var(--u) * 4.6); top: calc(var(--u) * 11.4); width: calc(var(--u) * 45.8); height: calc(var(--u) * 45.8); border-radius: calc(var(--u) * 3.2); corner-shape: squircle; background: var(--paper); box-shadow: inset 0 calc(var(--u) * 0.3) calc(var(--u) * 0.5) color-mix(in srgb, var(--ink) 34%, transparent), inset 0 0 0 calc(var(--u) * 0.08) color-mix(in srgb, var(--ink) 40%, transparent); }
+.card__qr { position: absolute; left: calc(var(--u) * 7.6); top: calc(var(--u) * 14.4); width: calc(var(--u) * 39.8); height: calc(var(--u) * 39.8); }
+.card:not([data-mode="save"]) [data-for="save"], .card[data-mode="save"] [data-for="call"] { display: none; }
+.card__line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.card__line polygon { fill: none; stroke: color-mix(in srgb, var(--ink) 16%, transparent); stroke-width: 0.2; }
+.card__shade { position: absolute; inset: 0; pointer-events: none; background: color-mix(in srgb, var(--ink) 55%, #000); opacity: 0; }
+.card__face--back .card__shade { opacity: 0.22; }
+.card__turn { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.card__turn:focus-visible { outline: 2px solid var(--paper); outline-offset: 6px; border-radius: 12px; }
+@media (max-width: 809.98px) {
+  .card { width: 240px; height: 371px; }
+}

@@ -1,0 +1,93 @@
+.nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; height: 76px; pointer-events: none; }
+.nav__bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; max-width: 1360px; height: 60px; padding: 0 40px; transition: transform 0.42s var(--ease); }
+.nav__bar[data-away] { transform: translateY(calc(-100% - 16px)); }
+.nav__pill {
+  display: flex; align-items: center; height: 52px; border-radius: calc(24px * var(--sq)); corner-shape: squircle; pointer-events: auto;
+  background: var(--glass); box-shadow: var(--shadow-glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.nav__brand { position: relative; gap: 11px; padding: 0 18px 0 10px; font-size: 19px; line-height: 1; font-weight: 600; letter-spacing: -0.022em; white-space: nowrap; }
+.nav__links { position: absolute; left: 50%; top: 5px; transform: translateX(-50%); gap: 2px; padding: 4px; }
+.nav__link, .nav__menu {
+  display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 14px; border: 0; border-radius: calc(20px * var(--sq)); corner-shape: squircle;
+  background: rgb(255 255 255 / 0); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--hover), box-shadow var(--hover);
+}
+.nav__menu { display: none; gap: 8px; padding: 0 12px 0 14px; transition: background-color 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.nav__menu svg { transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.nav__menu[aria-expanded="true"] { background: var(--white); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent); }
+.nav__menu[aria-expanded="true"] svg { transform: rotate(45deg); }
+.nav__call { gap: 18px; padding: 0 4px 0 18px; }
+.nav__status { display: none; padding: 0 16px; font-size: 14px; line-height: 1.35; letter-spacing: -0.006em; }
+@media (hover: hover) {
+  .nav__link:hover { background: var(--white); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent); }
+}
+
+/* The menu on tablets and phones */
+.nav__panel {
+  position: absolute; z-index: 3; left: 50%; top: 55px; display: none; flex-direction: column; gap: 6px; width: 280px; margin-left: -140px; padding: 6px;
+  border-radius: calc(30px * var(--sq)); corner-shape: squircle; background: var(--panel);
+  box-shadow: inset 0 0 0 1000px color-mix(in srgb, var(--ink) 7%, transparent), 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 1px 2px var(--ink-8), 0 16px 36px -14px var(--ink-30);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.24s;
+}
+.nav__panel[data-open] { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(6px); }
+.nav__panel a {
+  display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 20px; border-radius: calc(24px * var(--sq)); corner-shape: squircle;
+  background: var(--white); box-shadow: 0 0 0 1px var(--ink-5), 0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent); -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--hover), transform var(--hover), box-shadow var(--hover);
+}
+.nav__panel a:active { transform: scale(0.98); background: var(--glass); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent); }
+.nav__close { position: fixed; inset: 0; display: none; pointer-events: auto; }
+.nav__close[data-open] { display: block; }
+
+@media (max-width: 1199.98px) {
+  .nav { height: 68px; }
+  .nav__bar { height: 56px; }
+  .nav__links { top: 3px; }
+  .nav__link, .nav__call { display: none; }
+  .nav__menu, .nav__panel { display: flex; }
+  .nav__status { display: flex; }
+}
+@media (max-width: 809.98px) {
+  .nav { height: 64px; }
+  .nav__bar { height: 52px; padding: 0 8px; }
+  .nav__pill { border-radius: calc(22px * var(--sq)); }
+  .nav__brand { gap: 8px; padding: 0 12px 0 8px; }
+  .nav__links { left: auto; right: 8px; top: 1px; transform: none; padding: 2px; }
+  .nav__status { display: none; }
+  .nav__panel { left: 8px; right: 8px; top: 51px; width: auto; margin: 0; }
+  .nav__panel a { font-size: 24px; line-height: 1.14; letter-spacing: -0.03em; }
+}
+
+/* Softens the page behind the bottom of the screen */
+.fade { position: fixed; z-index: 15; left: 0; right: 0; bottom: 0; height: 72px; pointer-events: none; transition: opacity 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.24s; }
+.fade[data-hidden] { opacity: 0; visibility: hidden; }
+.fade i { position: absolute; inset: 0; }
+.fade i:nth-child(1) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(0deg, #000 66.7%, transparent); mask-image: linear-gradient(0deg, #000 66.7%, transparent); }
+.fade i:nth-child(2) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); -webkit-mask-image: linear-gradient(0deg, #000 33.3%, transparent 66.7%); mask-image: linear-gradient(0deg, #000 33.3%, transparent 66.7%); }
+.fade i:nth-child(3) { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask-image: linear-gradient(0deg, #000, transparent 33.3%); mask-image: linear-gradient(0deg, #000, transparent 33.3%); }
+.fade b { position: absolute; inset: 0; opacity: 0; transition: opacity 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); background: linear-gradient(0deg, color-mix(in srgb, var(--white) 88%, transparent), color-mix(in srgb, var(--white) 70%, transparent) 50%, transparent); }
+/* Touch screens get two lighter layers: each one costs a little while scrolling. */
+@media (pointer: coarse) {
+  .fade i:nth-child(1) { display: none; }
+  .fade i:nth-child(2) { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); -webkit-mask-image: linear-gradient(0deg, #000 50%, transparent); mask-image: linear-gradient(0deg, #000 50%, transparent); }
+  .fade i:nth-child(3) { -webkit-mask-image: linear-gradient(0deg, #000, transparent 50%); mask-image: linear-gradient(0deg, #000, transparent 50%); }
+}
+
+/* Call buttons that stay at the bottom on tablets and phones */
+.dock { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; display: none; gap: 8px; padding: 10px 16px; transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.dock .btn { height: 52px; }
+.dock .btn:first-child { flex: 1; }
+.dock .btn:last-child { flex: 1; }
+.dock [data-on-dark] { background: var(--white); color: var(--ink); }
+@media (hover: hover) { .dock [data-on-dark]:hover { background: var(--panel); } }
+.is-typing .dock { transform: translateY(110%); }
+.is-typing .fade { opacity: 0; }
+@media (max-width: 1199.98px) {
+  .fade { left: var(--inset); right: var(--inset); height: 96px; }
+  .fade:not([data-over]) b { opacity: 1; }
+  .dock { display: flex; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 809.98px) {
+  .dock .btn:last-child { flex: none; }
+}

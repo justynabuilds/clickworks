@@ -1,8 +1,10 @@
 ---
 import "@fontsource-variable/rethink-sans"
 import "@fontsource/nothing-you-could-do"
-import "../styles/global.css"
-import { site, address } from "../data/site"
+import rethink from "@fontsource-variable/rethink-sans/files/rethink-sans-latin-wght-normal.woff2?url"
+import "../styles/all.css"
+import { site } from "../data/site"
+import { clockScript } from "../lib/clock"
 import Nav from "../components/Nav.astro"
 import Footer from "../components/Footer.astro"
 import CallDock from "../components/CallDock.astro"
@@ -13,7 +15,7 @@ const fullTitle = title ? `${title} · ${site.business}` : `${site.business} · 
 const canonical = new URL(Astro.url.pathname, site.url)
 
 // Tells Google the opening hours, address, phone and rating.
-const days = { Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" } as const
+const time = (t: string) => t.replace(".", ":").padStart(5, "0")
 const schema = {
   "@context": "https://schema.org",
   "@type": "HealthClub",
@@ -23,7 +25,7 @@ const schema = {
   telephone: site.phoneIntl,
   email: site.email,
   address: { "@type": "PostalAddress", streetAddress: site.street, addressLocality: site.city, postalCode: site.postcode, addressCountry: "GB" },
-  openingHoursSpecification: site.hours.filter(h => h.open).map(h => ({ "@type": "OpeningHoursSpecification", dayOfWeek: days[h.day as keyof typeof days], opens: h.open.replace(".", ":").padStart(5, "0"), closes: h.close.replace(".", ":").padStart(5, "0") })),
+  openingHoursSpecification: site.hours.filter(h => h.open).map(h => ({ "@type": "OpeningHoursSpecification", dayOfWeek: h.long, opens: time(h.open), closes: time(h.close) })),
   aggregateRating: { "@type": "AggregateRating", ratingValue: site.rating.score, reviewCount: site.rating.count },
   priceRange: "££",
 }
@@ -44,6 +46,8 @@ const schema = {
     <meta property="og:description" content={description} />
     <meta property="og:image" content={new URL("/images/og.jpg", site.url)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline set:html={clockScript} />
+    <link rel="preload" as="font" type="font/woff2" href={rethink} crossorigin />
     <link rel="preload" as="image" href={site.hero.photo} fetchpriority="high" />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
@@ -56,9 +60,8 @@ const schema = {
     <Footer />
     <CallDock />
     <script>
-      import { paintStatus } from "../scripts/hours"
-      paintStatus()
-      setInterval(paintStatus, 60_000)
+      import { start } from "../scripts/main"
+      start()
     </script>
   </body>
 </html>
