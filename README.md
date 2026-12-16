@@ -64,6 +64,7 @@ With Pro:
 | Name | What it's for | Try it |
 | --- | --- | --- |
 | [Spotter](templates/spotter) | Personal trainer | [Live](https://clickworks.dev/templates/spotter) |
+| [Headroom, with Pro](pro/headroom) | Startup | [Live](https://clickworks.dev/templates/headroom) |
 
 ## Claude skills
 
