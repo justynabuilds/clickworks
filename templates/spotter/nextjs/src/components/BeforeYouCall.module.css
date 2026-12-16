@@ -1,0 +1,38 @@
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.head :global(.lead) { padding-bottom: 8px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+.card { display: flex; flex-direction: column; padding: 28px; border-radius: 44px; background: var(--panel); }
+.card :global(.body) { margin-top: 28px; max-width: 330px; }
+.visual { position: relative; display: block; height: 200px; margin-top: 64px; border-radius: 14px; overflow: hidden; }
+
+.cert { padding: 18px 20px; transition: translate 0.25s; }
+.cert:hover { translate: 0 -2px; }
+.certOrg { font-size: 13px; color: var(--ink-soft); }
+.certSeal { position: absolute; top: 10px; right: 10px; width: 92px; }
+.certSeal svg { width: 100%; height: auto; }
+.certName { position: absolute; left: 20px; bottom: 44px; font-size: 26px; letter-spacing: -0.03em; font-weight: 500; }
+.certMeta { position: absolute; left: 20px; bottom: 20px; font-size: 13px; color: var(--ink-soft); }
+.certMeta b { font-weight: 500; color: var(--ink); margin-right: 4px; }
+.certArrow { position: absolute; right: 20px; bottom: 22px; }
+
+.mapSvg, .mapSvg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapArea { position: absolute; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.mapPin { position: absolute; left: 50%; top: 32%; display: flex; flex-direction: column; align-items: center; translate: -50% 0; }
+.mapTail { width: 0; height: 0; border: 5px solid transparent; border-top: 6px solid var(--ink); margin-top: -1px; }
+.mapCode { margin-top: 6px; padding: 4px 9px; border-radius: 11px; background: var(--white); font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 3px rgba(var(--ink-rgb), 0.2); }
+
+.when { padding: 18px 20px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+.whenStatus { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
+.whenHours { margin: 0; display: flex; flex-direction: column; gap: 8px; max-width: 220px; font-size: 14px; }
+.whenHours div { display: flex; justify-content: space-between; }
+.whenHours dd { margin: 0; }
+
+@media (max-width: 1199px) {
+  .cards { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 809px) {
+  .head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .cards { grid-template-columns: 1fr; gap: 16px; margin-top: 32px; }
+  .card { padding: 22px; border-radius: 32px; }
+  .visual { margin-top: 32px; }
+}

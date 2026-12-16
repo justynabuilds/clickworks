@@ -1,0 +1,31 @@
+.faq { display: grid; grid-template-columns: 1fr 685px; gap: 40px; align-items: start; }
+.faqIntro :global(.lead) { margin-top: 24px; max-width: 400px; }
+
+.item { padding-block: 20px; }
+.item:first-child { padding-top: 0; }
+.summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; cursor: pointer; list-style: none; }
+.summary::-webkit-details-marker { display: none; }
+.faqQ { font-size: 36px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; color: var(--ink-muted); transition: color 0.25s; text-wrap: balance; }
+.item[open] .faqQ, .summary:hover .faqQ { color: var(--ink); }
+.faqIcon {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 10px; background: var(--white);
+  box-shadow: var(--light-button-shadow); color: var(--ink-soft);
+}
+.faqIcon svg { transition: rotate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.item[open] .faqIcon { color: var(--ink); }
+.item[open] .faqIcon svg { rotate: 45deg; }
+.faqA { padding-top: 20px; max-width: 560px; font-size: 20px; line-height: 1.42; color: var(--ink-soft); }
+
+/* Smooth open and close where the browser supports animating <details> */
+.item::details-content { block-size: 0; overflow: clip; transition: block-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), content-visibility 0.4s allow-discrete; }
+.item[open]::details-content { block-size: auto; }
+
+@media (max-width: 1199px) {
+  .faq { grid-template-columns: 1fr; }
+}
+@media (max-width: 809px) {
+  .faqQ { font-size: 24px; }
+  .faqIcon { width: 36px; height: 36px; }
+  .faqA { font-size: 17px; padding-top: 12px; }
+  .item { padding-block: 14px; }
+}

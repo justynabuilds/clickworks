@@ -1,0 +1,19 @@
+.footer { margin-top: 12px; margin-bottom: var(--inset); padding-block: 72px 56px; }
+.footer > :global(.wrap) { container-type: inline-size; }
+.footerLine { color: var(--on-ink); }
+.footerPhone { display: block; margin-top: 20px; font-size: 16.6cqi; line-height: 1; letter-spacing: -0.045em; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.footerCols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 88px; font-size: 15px; line-height: 1.87; color: var(--on-ink); }
+.footerCols ul { margin: 0; padding: 0; list-style: none; }
+.footerCols a:hover { color: var(--white); }
+.footerStrong { color: var(--white); font-weight: 500; }
+.footerStatus { display: flex; align-items: center; gap: 10px; }
+.footerHours { margin: 0; max-width: 150px; }
+.footerHours div { display: flex; justify-content: space-between; }
+.footerHours dd { margin: 0; }
+.footerCols > div > p:last-child { max-width: 250px; }
+
+@media (max-width: 809px) {
+  .footer { padding-block: 48px 120px; }
+  .footerCols { grid-template-columns: 1fr 1fr; margin-top: 48px; row-gap: 32px; }
+  .footerCols > div:first-child { grid-column: 1 / -1; }
+}

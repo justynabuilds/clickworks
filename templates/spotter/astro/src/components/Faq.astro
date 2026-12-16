@@ -1,0 +1,57 @@
+---
+import { site } from "../data/site"
+import Icon from "./Icon.astro"
+---
+<section id="faq" class="section wrap faq" aria-labelledby="faq-title">
+  <div class="faq__intro">
+    <span class="kicker"><Icon name="question" size={14} /></span>
+    <h2 id="faq-title" class="h2">Questions</h2>
+    <p class="lead">{site.faqIntro}</p>
+  </div>
+
+  <div class="faq__list">
+    {site.faq.map((f, i) => (
+      <details name="faq" open={i === 0}>
+        <summary>
+          <span class="faq__q">{f.q}</span>
+          <span class="faq__icon" aria-hidden="true"><Icon name="plus" size={14} /></span>
+        </summary>
+        <p class="faq__a">{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq { display: grid; grid-template-columns: 1fr 685px; gap: 40px; align-items: start; }
+  .faq__intro .lead { margin-top: 24px; max-width: 400px; }
+
+  details { padding-block: 20px; }
+  details:first-child { padding-top: 0; }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .faq__q { font-size: 36px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; color: var(--ink-muted); transition: color 0.25s; text-wrap: balance; }
+  details[open] .faq__q, summary:hover .faq__q { color: var(--ink); }
+  .faq__icon {
+    display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 10px; background: var(--white);
+    box-shadow: var(--light-button-shadow); color: var(--ink-soft);
+  }
+  .faq__icon :global(svg) { transition: rotate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  details[open] .faq__icon { color: var(--ink); }
+  details[open] .faq__icon :global(svg) { rotate: 45deg; }
+  .faq__a { padding-top: 20px; max-width: 560px; font-size: 20px; line-height: 1.42; color: var(--ink-soft); }
+
+  /* Smooth open and close where the browser supports animating <details> */
+  details::details-content { block-size: 0; overflow: clip; transition: block-size 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), content-visibility 0.4s allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+
+  @media (max-width: 1199px) {
+    .faq { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 809px) {
+    .faq__q { font-size: 24px; }
+    .faq__icon { width: 36px; height: 36px; }
+    .faq__a { font-size: 17px; padding-top: 12px; }
+    details { padding-block: 14px; }
+  }
+</style>

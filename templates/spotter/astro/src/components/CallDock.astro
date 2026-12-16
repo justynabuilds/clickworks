@@ -1,0 +1,21 @@
+---
+import { site, tel } from "../data/site"
+const home = Astro.url.pathname === "/" ? "" : "/"
+---
+<div class="dock" aria-label="Quick contact">
+  <a class="btn btn--ink" href={tel}>Call {site.phone}</a>
+  <a class="btn btn--light" href={home + "#contact"}>Call me back</a>
+</div>
+
+<style>
+  .dock { display: none; }
+  @media (max-width: 809px) {
+    .dock {
+      position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 30;
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 6px; padding: 6px; border-radius: 20px;
+      background: var(--glass); box-shadow: var(--glass-shadow), 0 16px 32px -12px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    }
+    .dock .btn { height: 48px; padding: 0 12px; }
+  }
+</style>

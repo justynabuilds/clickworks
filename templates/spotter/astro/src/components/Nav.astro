@@ -1,0 +1,77 @@
+---
+import { site, tel } from "../data/site"
+import Icon from "./Icon.astro"
+import Logo from "./Logo.astro"
+const home = Astro.url.pathname === "/" ? "" : "/"
+const links = [
+  ["Reviews", "#reviews"],
+  ["Prices", "#prices"],
+  ["Hours", "#hours"],
+  ["Questions", "#faq"],
+]
+---
+<header class="nav">
+  <div class="nav__row wrap">
+    <a class="pill pill--brand" href="/" aria-label={`${site.business}, home`}>
+      <Logo size={30} />
+      <span>{site.business}</span>
+    </a>
+
+    <nav class="pill pill--links" aria-label="Sections">
+      {links.map(([label, href]) => <a href={home + href}>{label}</a>)}
+    </nav>
+
+    <div class="pill pill--cta">
+      <a class="nav__phone" href={tel}>{site.phone}</a>
+      <a class="btn btn--ink nav__book" href={home + "#contact"}>Book a free consultation</a>
+    </div>
+
+    <button class="pill nav__menu" popovertarget="menu" aria-label="Open menu">
+      Menu <Icon name="plus" size={14} />
+    </button>
+  </div>
+
+  <div id="menu" class="menu" popover>
+    {links.map(([label, href]) => <a href={home + href} onclick="this.closest('[popover]').hidePopover()">{label}</a>)}
+    <a class="btn btn--ink" href={tel}>Call {site.phone}</a>
+  </div>
+</header>
+
+<style>
+  .nav { position: sticky; top: 0; z-index: 40; padding-top: 12px; pointer-events: none; }
+  .nav__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .pill {
+    pointer-events: auto;
+    display: flex; align-items: center; height: 52px; padding: 4px;
+    border-radius: 24px; background: var(--glass); box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  }
+  .pill--brand { gap: 10px; padding-right: 16px; font-size: 18px; font-weight: 500; letter-spacing: -0.03em; }
+  .pill--links a { padding: 8px 15px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink-soft); border-radius: 18px; transition: color 0.2s, background-color 0.2s; }
+  .pill--links a:hover { color: var(--ink); background: rgba(255, 255, 255, 0.7); }
+  .pill--cta { gap: 2px; padding-left: 18px; }
+  .nav__phone { font-size: 15px; font-weight: 500; padding-right: 16px; }
+  .nav__book { height: 44px; border-radius: 20px; padding: 0 18px; font-size: 15px; }
+  .nav__menu { display: none; gap: 10px; border: 0; padding: 0 18px; font-size: 15px; font-weight: 500; }
+
+  .menu {
+    pointer-events: auto; position: fixed; inset: 72px 12px auto auto; margin: 0; width: min(320px, calc(100vw - 24px));
+    display: none; flex-direction: column; gap: 4px; padding: 12px; border: 0; border-radius: 24px;
+    background: var(--white); color: var(--ink); box-shadow: var(--glass-shadow), 0 24px 48px -16px rgba(var(--ink-rgb), 0.3);
+    opacity: 0; translate: 0 -6px; transition: opacity 0.2s, translate 0.2s, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+  }
+  .menu:popover-open { display: flex; opacity: 1; translate: 0 0; }
+  @starting-style { .menu:popover-open { opacity: 0; translate: 0 -6px; } }
+  .menu a:not(.btn) { padding: 12px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; border-radius: 12px; }
+  .menu .btn { margin-top: 8px; }
+
+  @media (max-width: 1199px) {
+    .pill--links { display: none; }
+  }
+  @media (max-width: 809px) {
+    .nav { padding-top: 8px; }
+    .pill--cta { display: none; }
+    .nav__menu { display: flex; }
+    .pill--brand { font-size: 17px; }
+  }
+</style>

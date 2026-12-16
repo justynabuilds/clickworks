@@ -1,0 +1,491 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "clickworks",
+  "homepage": "https://clickworks.dev",
+  "items": [
+    {
+      "name": "folded-map",
+      "type": "registry:component",
+      "title": "Folded Map",
+      "description": "A paper map to your door. It unfolds over the page, and a tap on any street draws the walk to you in pen.",
+      "meta": {
+        "tier": "free",
+        "role": "Map and directions",
+        "keywords": [
+          "find us",
+          "location",
+          "map",
+          "folded map",
+          "paper map",
+          "directions",
+          "walking directions",
+          "address",
+          "open now",
+          "opening hours",
+          "contact",
+          "visit",
+          "store",
+          "shop",
+          "studio",
+          "clinic",
+          "cafe",
+          "openstreetmap",
+          "google maps",
+          "apple maps",
+          "no api key",
+          "gdpr"
+        ],
+        "docs": "https://clickworks.dev/works/folded-map"
+      },
+      "files": [
+        {
+          "path": "registry/folded-map/core/hours.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/hours.ts"
+        },
+        {
+          "path": "registry/folded-map/core/color.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/color.ts"
+        },
+        {
+          "path": "registry/folded-map/core/streets.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/streets.ts"
+        },
+        {
+          "path": "registry/folded-map/core/pen.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/pen.ts"
+        },
+        {
+          "path": "registry/folded-map/core/print.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/print.ts"
+        },
+        {
+          "path": "registry/folded-map/core/paper.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/paper.ts"
+        },
+        {
+          "path": "registry/folded-map/core/stage.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/stage.ts"
+        },
+        {
+          "path": "registry/folded-map/core/sound.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/sound.ts"
+        },
+        {
+          "path": "registry/folded-map/core/map.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/map.ts"
+        },
+        {
+          "path": "registry/folded-map/core/sample.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/core/sample.ts"
+        },
+        {
+          "path": "registry/folded-map/tools/make.mjs",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/tools/make.mjs"
+        },
+        {
+          "path": "registry/folded-map/tools/streets.mjs",
+          "type": "registry:lib",
+          "target": "components/clickworks/folded-map/tools/streets.mjs"
+        },
+        {
+          "path": "registry/folded-map/react/FoldedMap.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/folded-map/react/FoldedMap.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mail-slot",
+      "type": "registry:component",
+      "title": "Mail Slot",
+      "description": "A newsletter signup with a letterbox in it. Write your address on the card, then post it through the slot.",
+      "meta": {
+        "tier": "free",
+        "role": "Newsletter signup",
+        "keywords": [
+          "newsletter",
+          "signup",
+          "subscribe",
+          "email",
+          "waitlist",
+          "form",
+          "letterbox",
+          "mail",
+          "post",
+          "slot"
+        ],
+        "docs": "https://clickworks.dev/works/mail-slot"
+      },
+      "files": [
+        {
+          "path": "registry/mail-slot/react/MailSlot.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/mail-slot/react/MailSlot.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tear-ticket",
+      "type": "registry:component",
+      "title": "Tear Ticket",
+      "description": "An event ticket you can tear. Pull the stub and the paper gives way along the perforation, fibres and all.",
+      "meta": {
+        "tier": "free",
+        "role": "Event ticket",
+        "keywords": [
+          "ticket",
+          "event",
+          "tear",
+          "stub",
+          "perforation",
+          "foil",
+          "invite",
+          "booking",
+          "confirmation",
+          "pass",
+          "concert"
+        ],
+        "docs": "https://clickworks.dev/works/tear-ticket"
+      },
+      "files": [
+        {
+          "path": "registry/tear-ticket/react/TearTicket.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/tear-ticket/react/TearTicket.tsx"
+        }
+      ]
+    },
+    {
+      "name": "telescope-search",
+      "type": "registry:component",
+      "title": "Telescope Search",
+      "description": "A search field that pulls out like a spyglass. Start typing and the results drop down on one sheet.",
+      "meta": {
+        "tier": "free",
+        "role": "Site search",
+        "keywords": [
+          "search",
+          "site search",
+          "search field",
+          "command palette",
+          "find",
+          "header",
+          "cmd k",
+          "slash",
+          "combobox",
+          "docs search",
+          "autocomplete",
+          "jump to page"
+        ],
+        "docs": "https://clickworks.dev/works/telescope-search"
+      },
+      "files": [
+        {
+          "path": "registry/telescope-search/react/TelescopeSearch.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/telescope-search/react/TelescopeSearch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "multitool-menu",
+      "type": "registry:component",
+      "title": "Multitool Menu",
+      "description": "A menu that folds up into one key. Press it and your links fan out like the blades of a pocket knife.",
+      "meta": {
+        "tier": "free",
+        "role": "Navigation menu",
+        "keywords": [
+          "nav",
+          "navigation",
+          "menu",
+          "menu button",
+          "mobile menu",
+          "header",
+          "links",
+          "fan",
+          "portfolio",
+          "studio"
+        ],
+        "docs": "https://clickworks.dev/works/multitool-menu"
+      },
+      "files": [
+        {
+          "path": "registry/multitool-menu/react/MultitoolMenu.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/multitool-menu/react/MultitoolMenu.tsx"
+        }
+      ]
+    },
+    {
+      "name": "copier",
+      "type": "registry:component",
+      "title": "Copier",
+      "description": "A copy button that's a small photocopier. Feed the slip in, take the copy from the tray, and it's on your clipboard.",
+      "meta": {
+        "tier": "free",
+        "role": "Copy button",
+        "keywords": [
+          "copy",
+          "clipboard",
+          "email",
+          "copy button",
+          "contact",
+          "photocopier"
+        ],
+        "docs": "https://clickworks.dev/works/copier"
+      },
+      "files": [
+        {
+          "path": "registry/copier/react/Copier.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/copier/react/Copier.tsx"
+        },
+        {
+          "path": "registry/copier/element/index.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/element/index.ts"
+        },
+        {
+          "path": "registry/copier/element/copier-element.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/element/copier-element.ts"
+        },
+        {
+          "path": "registry/copier/core/machine.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/machine.ts"
+        },
+        {
+          "path": "registry/copier/core/sheets.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/sheets.ts"
+        },
+        {
+          "path": "registry/copier/core/copies.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/copies.ts"
+        },
+        {
+          "path": "registry/copier/core/display.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/display.ts"
+        },
+        {
+          "path": "registry/copier/core/textures.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/textures.ts"
+        },
+        {
+          "path": "registry/copier/core/sound.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/sound.ts"
+        },
+        {
+          "path": "registry/copier/core/palette.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/palette.ts"
+        },
+        {
+          "path": "registry/copier/core/styles.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/styles.ts"
+        },
+        {
+          "path": "registry/copier/core/color.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/color.ts"
+        },
+        {
+          "path": "registry/copier/core/fonts.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/fonts.ts"
+        },
+        {
+          "path": "registry/copier/core/layout.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/layout.ts"
+        },
+        {
+          "path": "registry/copier/core/matrix.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/copier/core/matrix.ts"
+        }
+      ]
+    },
+    {
+      "name": "burn-switch",
+      "type": "registry:component",
+      "title": "Burn Switch",
+      "description": "A light and dark switch with a small fire burning in it. Flip it, and the page burns away to your dark theme.",
+      "meta": {
+        "tier": "free",
+        "role": "Theme switch",
+        "keywords": [
+          "dark mode",
+          "theme",
+          "toggle",
+          "switch",
+          "light mode",
+          "theme switch"
+        ],
+        "docs": "https://clickworks.dev/works/burn-switch"
+      },
+      "files": [
+        {
+          "path": "registry/burn-switch/react/BurnSwitch.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/burn-switch/react/BurnSwitch.tsx"
+        },
+        {
+          "path": "registry/burn-switch/element/index.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/burn-switch/element/index.ts"
+        },
+        {
+          "path": "registry/burn-switch/element/burn-switch-element.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/burn-switch/element/burn-switch-element.ts"
+        },
+        {
+          "path": "registry/burn-switch/element/burn.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/burn-switch/element/burn.ts"
+        },
+        {
+          "path": "registry/burn-switch/element/sound.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/burn-switch/element/sound.ts"
+        },
+        {
+          "path": "registry/burn-switch/core/engine.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/burn-switch/core/engine.ts"
+        },
+        {
+          "path": "registry/burn-switch/core/shaders.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/burn-switch/core/shaders.ts"
+        },
+        {
+          "path": "registry/burn-switch/core/styles.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/burn-switch/core/styles.ts"
+        }
+      ]
+    },
+    {
+      "name": "cookie-note",
+      "type": "registry:component",
+      "title": "Cookie Note",
+      "description": "A cookie banner on a sheet of paper. Answer it, and the note crumples into a ball and rolls off the page.",
+      "meta": {
+        "tier": "free",
+        "role": "Cookie banner",
+        "keywords": [
+          "cookie",
+          "cookies",
+          "consent",
+          "gdpr",
+          "banner",
+          "privacy",
+          "analytics",
+          "tracking",
+          "notice",
+          "preferences",
+          "cookie settings",
+          "paper",
+          "crumple"
+        ],
+        "docs": "https://clickworks.dev/works/cookie-note"
+      },
+      "files": [
+        {
+          "path": "registry/cookie-note/core/crumple.ts",
+          "type": "registry:lib",
+          "target": "components/clickworks/cookie-note/core/crumple.ts"
+        },
+        {
+          "path": "registry/cookie-note/react/CookieNote.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/cookie-note/react/CookieNote.tsx"
+        }
+      ]
+    },
+    {
+      "name": "squash-link",
+      "type": "registry:component",
+      "title": "Squash Link",
+      "description": "A text link made of soft letters. Point at it and they squash flat in a ripple, and light runs through them.",
+      "meta": {
+        "tier": "free",
+        "role": "Text link",
+        "keywords": [
+          "link",
+          "text link",
+          "footer link",
+          "nav link",
+          "hover",
+          "hover effect",
+          "letters",
+          "ripple",
+          "squash",
+          "wave",
+          "text animation",
+          "footer"
+        ],
+        "docs": "https://clickworks.dev/works/squash-link"
+      },
+      "files": [
+        {
+          "path": "registry/squash-link/react/SquashLink.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/squash-link/react/SquashLink.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glyph-trail",
+      "type": "registry:component",
+      "title": "Glyph Trail",
+      "description": "A background made of tiny glyphs. It drifts slowly by itself, and the cursor leaves a trail of its own across it.",
+      "meta": {
+        "tier": "free",
+        "role": "Animated background",
+        "keywords": [
+          "background",
+          "hero background",
+          "dither",
+          "glyphs",
+          "ascii",
+          "halftone",
+          "pattern",
+          "cursor trail",
+          "mouse trail",
+          "texture",
+          "image effect",
+          "canvas"
+        ],
+        "docs": "https://clickworks.dev/works/glyph-trail"
+      },
+      "files": [
+        {
+          "path": "registry/glyph-trail/react/GlyphTrail.tsx",
+          "type": "registry:component",
+          "target": "components/clickworks/glyph-trail/react/GlyphTrail.tsx"
+        }
+      ]
+    }
+  ]
+}

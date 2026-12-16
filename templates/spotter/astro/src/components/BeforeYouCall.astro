@@ -1,0 +1,92 @@
+---
+import { site, address } from "../data/site"
+import Icon from "./Icon.astro"
+import Logo from "./Logo.astro"
+import seal from "../assets/seal.svg?raw"
+import map from "../assets/map.svg?raw"
+---
+<section class="section wrap" aria-labelledby="before-title">
+  <div class="head">
+    <div>
+      <span class="kicker"><Icon name="phone-call" size={14} /></span>
+      <h2 id="before-title" class="h2">Before you call</h2>
+    </div>
+    <p class="lead">Three things people ask first.</p>
+  </div>
+
+  <div class="cards">
+    <article class="card rise">
+      <h3 class="h3">Are you qualified?</h3>
+      <a class="visual paper-card cert" href={site.qualified.registerUrl} aria-label={`Check ${site.owner} on the ${site.qualified.org} register`}>
+        <span class="cert__org">{site.qualified.org}</span>
+        <span class="cert__seal" set:html={seal} />
+        <span class="cert__name">{site.owner}</span>
+        <span class="cert__meta"><b>No. {site.qualified.number}</b> {site.role}</span>
+        <span class="cert__arrow"><Icon name="arrow-up-right" size={12} /></span>
+      </a>
+      <p class="body">{site.qualified.body}</p>
+    </article>
+
+    <article class="card rise">
+      <h3 class="h3">Where do you train people?</h3>
+      <div class="visual paper-card map" role="img" aria-label={`Map around ${address}`}>
+        <span class="map__svg" set:html={map} />
+        {site.where.areas.map(a => <span class="map__area" style={`left:${a.x}%;top:${a.y}%`}>{a.name}</span>)}
+        <span class="map__pin"><Logo size={34} /><span class="map__tail"></span><span class="map__code">{site.postcode}</span></span>
+      </div>
+      <p class="body">{site.where.body}</p>
+    </article>
+
+    <article class="card rise">
+      <h3 class="h3">When can we train?</h3>
+      <div class="visual paper-card when">
+        <span class="when__status"><span class="dot" data-status-dot></span><span data-status>Open today</span></span>
+        <dl class="when__hours">
+          {site.hoursSummary.map(([d, h]) => <div><dt>{d}</dt><dd>{h}</dd></div>)}
+        </dl>
+      </div>
+      <p class="body">{site.visit.hintBody}</p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .head .lead { padding-bottom: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
+  .card { display: flex; flex-direction: column; padding: 28px; border-radius: 44px; background: var(--panel); }
+  .card .body { margin-top: 28px; max-width: 330px; }
+  .visual { position: relative; display: block; height: 200px; margin-top: 64px; border-radius: 14px; overflow: hidden; }
+
+  .cert { padding: 18px 20px; transition: translate 0.25s; }
+  .cert:hover { translate: 0 -2px; }
+  .cert__org { font-size: 13px; color: var(--ink-soft); }
+  .cert__seal { position: absolute; top: 10px; right: 10px; width: 92px; }
+  .cert__seal :global(svg) { width: 100%; height: auto; }
+  .cert__name { position: absolute; left: 20px; bottom: 44px; font-size: 26px; letter-spacing: -0.03em; font-weight: 500; }
+  .cert__meta { position: absolute; left: 20px; bottom: 20px; font-size: 13px; color: var(--ink-soft); }
+  .cert__meta b { font-weight: 500; color: var(--ink); margin-right: 4px; }
+  .cert__arrow { position: absolute; right: 20px; bottom: 22px; }
+
+  .map__svg, .map__svg :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map__area { position: absolute; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .map__pin { position: absolute; left: 50%; top: 32%; display: flex; flex-direction: column; align-items: center; translate: -50% 0; }
+  .map__tail { width: 0; height: 0; border: 5px solid transparent; border-top: 6px solid var(--ink); margin-top: -1px; }
+  .map__code { margin-top: 6px; padding: 4px 9px; border-radius: 11px; background: var(--white); font-size: 12.5px; font-weight: 600; box-shadow: 0 1px 3px rgba(var(--ink-rgb), 0.2); }
+
+  .when { padding: 18px 20px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .when__status { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
+  .when__hours { margin: 0; display: flex; flex-direction: column; gap: 8px; max-width: 220px; font-size: 14px; }
+  .when__hours div { display: flex; justify-content: space-between; }
+  .when__hours dd { margin: 0; }
+
+  @media (max-width: 1199px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 809px) {
+    .head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .cards { grid-template-columns: 1fr; gap: 16px; margin-top: 32px; }
+    .card { padding: 22px; border-radius: 32px; }
+    .visual { margin-top: 32px; }
+  }
+</style>

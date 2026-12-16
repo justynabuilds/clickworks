@@ -1,0 +1,134 @@
+// Everything about the business lives here. Change this file and the whole site updates.
+
+export const site = {
+  business: "Callum Reid Coaching",
+  owner: "Callum Reid",
+  firstName: "Callum",
+  role: "Personal trainer",
+  tagline: "Personal trainer in Sheffield",
+  url: "https://spotter.example.com",
+
+  phone: "07700 900382",
+  phoneIntl: "+447700900382",
+  whatsapp: "447700900382",
+  email: "hello@callumreid.example",
+  street: "18 Burton Road",
+  area: "Kelham Island",
+  city: "Sheffield",
+  postcode: "S3 8BX",
+  mapsUrl: "https://www.google.com/maps",
+  instagram: "https://www.instagram.com/",
+  googleReviews: "https://www.google.com/maps",
+  credentials: "Level 3 personal trainer, CIMSPA member no. 0042817. Fully insured.",
+
+  // Where the booking form sends enquiries. Leave empty to run the form in demo mode
+  // (it shows the thank-you screen without sending). Formspree, Web3Forms, Basin and
+  // Netlify Forms all accept a plain POST to a URL like this.
+  formEndpoint: "",
+
+  hero: {
+    title: "Training before work in Sheffield",
+    photo: "/images/hero.jpg",
+    photoAlt: "A man training on a rowing machine in a dark gym",
+  },
+
+  rating: { score: "4.9", count: 58 },
+  heroReview: { quote: "Trained round a dodgy knee without ever making it worse.", name: "Tom R.", when: "Sept 2026" },
+  reviews: [
+    { quote: "Six o’clock sessions before work. The only time I could do it, and he never once cancelled.", name: "Aisha K.", when: "Ten sessions, Oct 2026" },
+    { quote: "My partner and I train together now. Cheaper, and we actually turn up.", name: "Sam and Jo W.", when: "For two, Aug 2026" },
+    { quote: "Online coaching that doesn’t feel like an app. Real check-ins every week.", name: "Ben A.", when: "Online, Oct 2026" },
+  ],
+
+  pricesIntro:
+    "Pay per session, or save with ten sessions paid upfront and used within four months. Cancelling is free with 24 hours’ notice; later than that, the session counts.",
+  // `pick` is how the service reads in the booking form.
+  services: [
+    { name: "Free consultation", detail: "Your goals, any injuries, and how I’d help", price: "Free", pick: "A free consultation", pickDetail: "Free, 30 minutes" },
+    { name: "One-to-one session", detail: "A session planned for you", price: "£45", pick: "One-to-one sessions", pickDetail: "£45 a session" },
+    { name: "Ten sessions", detail: "Paid upfront, used within four months", price: "£400", pick: "A block of ten", pickDetail: "£400" },
+    { name: "Sessions for two", detail: "For both: train with a friend or partner", price: "£60", pick: "Sessions for two", pickDetail: "£60 for both" },
+    { name: "Online coaching", detail: "Per month: a plan, weekly check-ins and a video call", price: "£90", pick: "Online coaching", pickDetail: "£90 a month" },
+  ],
+
+  about: {
+    text: "I work on my own, so the trainer you meet at your free consultation is the one at every session. We start where you are and build from there, at a pace you can keep.",
+    photo: "/images/owner.jpg",
+    photoAlt: "Callum coaching a client through a dumbbell row",
+  },
+
+  process: {
+    title: "What happens when you get in touch",
+    note: "Four points, and the first meeting is free.",
+    steps: [
+      { title: "You get in touch", meta: "Weekdays 6.00 to 20.00", lines: [{ who: "You", text: "Call, text, WhatsApp or send the form. I’ll get back to you myself." }] },
+      {
+        title: "We meet", meta: "Free, 30 minutes",
+        lines: [
+          { who: "Callum", text: "“Hi, I’m Callum. What would you like to work on?”" },
+          { who: "You", text: "“I want to get stronger, but my knee plays up.”" },
+          { who: "Callum", text: "“Then we plan round it. First, a short health questionnaire.”" },
+        ],
+      },
+      { title: "Your first session", meta: "60 minutes, £45", lines: [{ who: "Callum", text: "“We start where you are. Tell me if anything doesn’t feel right.”" }] },
+      { title: "Your plan", meta: "What we’ll work on, week by week", lines: [{ who: "Callum", text: "Written for you, with what to do on your own between sessions." }] },
+    ],
+  },
+
+  qualified: {
+    body: "I have a Level 3 Diploma in Personal Training, I’m a CIMSPA registered member, no. 0042817, and I’m fully insured.",
+    org: "CIMSPA",
+    number: "0042817",
+    registerUrl: "https://www.cimspa.co.uk/",
+  },
+  where: {
+    body: "At my studio on Burton Road in Kelham Island, at your home within about five miles, or in Weston Park in summer.",
+    areas: [
+      { name: "Pitsmoor", x: 55.1, y: 9 },
+      { name: "Hillsborough", x: 6.6, y: 26 },
+      { name: "Burngreave", x: 74.4, y: 46 },
+      { name: "Weston Park", x: 31.5, y: 85 },
+    ],
+  },
+  visit: {
+    body: "My studio is in Kelham Island. I also train people at home within about five miles, and in Weston Park in summer.",
+    hint: "Before or after work?",
+    hintBody: "Early mornings and evenings go first: ask about daytime sessions.",
+  },
+
+  // 24h "H.MM" strings. Leave open/close empty for a closed day. Sunday is day 0.
+  hours: [
+    { day: "Sun", long: "Sunday", open: "", close: "" },
+    { day: "Mon", long: "Monday", open: "6.00", close: "20.00" },
+    { day: "Tue", long: "Tuesday", open: "6.00", close: "20.00" },
+    { day: "Wed", long: "Wednesday", open: "6.00", close: "20.00" },
+    { day: "Thu", long: "Thursday", open: "6.00", close: "20.00" },
+    { day: "Fri", long: "Friday", open: "6.00", close: "20.00" },
+    { day: "Sat", long: "Saturday", open: "7.00", close: "12.00" },
+  ],
+  hoursSummary: [
+    ["Mon–Fri", "6.00–20.00"],
+    ["Sat", "7.00–12.00"],
+    ["Sun", "Closed"],
+  ],
+  timeZone: "Europe/London",
+
+  booking: {
+    title: "Book a free consultation",
+    body: "Tell me what you’d like to work on and when suits you. I’ll get back to you myself.",
+  },
+
+  faqIntro: "Something else? Call, text or WhatsApp me. If I’m with a client, I’ll reply after the session.",
+  faq: [
+    { q: "Do I need to be fit?", a: "No. We start where you are, and build from there." },
+    { q: "Where do we train?", a: "At my studio at 18 Burton Road in Kelham Island, at your home within about five miles, or in Weston Park in summer." },
+    { q: "Can I train with an injury?", a: "Usually, yes. You’ll fill in a short health questionnaire first, and if anything needs it, I’ll ask you to check with your GP or physio." },
+    { q: "How often should I train?", a: "Two or three sessions a week works for most people, with what you do on your own in between." },
+    { q: "What if I need to cancel?", a: "Give me 24 hours’ notice and there’s no charge. Later than that, the session counts." },
+  ],
+
+  footerLine: "Call or text me, and we’ll find a time.",
+}
+
+export const address = `${site.street}, ${site.city} ${site.postcode}`
+export const tel = `tel:${site.phoneIntl}`

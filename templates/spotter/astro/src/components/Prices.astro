@@ -1,0 +1,65 @@
+---
+import { site } from "../data/site"
+import Icon from "./Icon.astro"
+---
+<section id="prices" class="section wrap" aria-labelledby="prices-title">
+  <div class="head">
+    <div>
+      <span class="kicker"><Icon name="tag" size={14} /></span>
+      <h2 id="prices-title" class="h2">What it costs</h2>
+    </div>
+    <p class="lead">{site.pricesIntro}</p>
+  </div>
+
+  <div class="table" role="table" aria-label="Prices">
+    <div class="pillar" aria-hidden="true"></div>
+    <div class="row row--head" role="row">
+      <span role="columnheader">What you book</span>
+      <span role="columnheader" class="col-detail">What’s included</span>
+      <span role="columnheader" class="price">Price</span>
+    </div>
+    {site.services.map(s => (
+      <div class="row" role="row">
+        <span role="cell" class="name">
+          {s.name}
+          <span class="detail-mobile">{s.detail}</span>
+        </span>
+        <span role="cell" class="col-detail">{s.detail}</span>
+        <span role="cell" class="price">{s.price}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; }
+  .head .lead { max-width: 400px; color: var(--ink-soft); }
+  .table { position: relative; margin-top: 32px; display: flex; flex-direction: column; gap: 8px; }
+  .pillar {
+    position: absolute; top: 0; right: 0; bottom: -16px; width: 192px; border-radius: 28px; z-index: 1;
+    background: var(--ink); box-shadow: 0 1px 0 var(--ink-dark), 0 26px 38px -18px rgba(var(--ink-rgb), 0.5);
+  }
+  .row { display: grid; grid-template-columns: calc(50% + 12px) 1fr 192px; align-items: center; min-height: 104px; border-radius: 28px; background: var(--panel); }
+  .row > :first-child { padding-left: 28px; }
+  .row > span { position: relative; z-index: 2; }
+  .row--head { min-height: 56px; background: none; font-size: 14px; color: var(--ink-soft); }
+  .row--head .price { color: var(--on-ink); }
+  .name { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; }
+  .col-detail { font-size: 16px; color: var(--ink-soft); padding-right: 24px; }
+  .row:not(.row--head) .price { text-align: center; font-size: 34px; letter-spacing: -0.03em; font-weight: 500; color: var(--white); }
+  .row--head .price { text-align: center; }
+  .detail-mobile { display: none; }
+
+  @media (max-width: 1199px) {
+    .head { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 809px) {
+    .pillar { width: 84px; border-radius: 20px; }
+    .row { grid-template-columns: 1fr 84px; min-height: 84px; border-radius: 20px; }
+    .row > :first-child { padding-left: 16px; }
+    .row .col-detail { display: none; }
+    .name { font-size: 18px; padding-block: 16px; padding-right: 12px; }
+    .detail-mobile { display: block; margin-top: 6px; font-size: 13px; letter-spacing: 0; font-weight: 400; color: var(--ink-soft); }
+    .row:not(.row--head) .price { font-size: 22px; }
+  }
+</style>

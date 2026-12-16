@@ -1,0 +1,202 @@
+---
+import { site, tel } from "../data/site"
+
+// Each line plays for a time that depends on its length, like a real voice note.
+const steps = site.process.steps.map((s, i) => {
+  const lines = s.lines.map(l => ({ ...l, dur: 1.4 + l.text.length * 0.035 }))
+  return { ...s, lines, dur: lines.reduce((a, l) => a + l.dur, 0), voice: i < site.process.steps.length - 1 }
+})
+
+// Speech-like bar heights: syllable bursts with pauses. Seeded, so every build looks the same.
+let seed = 7
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+const bars = steps.map(s => {
+  const n = Math.round(s.dur * 11)
+  return Array.from({ length: n }, (_, i) => {
+    const word = Math.sin(i * 0.55 + rand()) * 0.5 + 0.5
+    const pause = rand() < 0.12 ? 0.15 : 1
+    return Math.round(6 + 50 * word * pause * (0.45 + rand() * 0.55))
+  })
+})
+const total = steps.reduce((a, s) => a + s.dur, 0)
+const cols = `50px ${steps.map(s => `${s.dur.toFixed(2)}fr`).join(" ")}`
+const first = steps[0].lines[0]
+---
+<section class="panel panel--ink process" aria-labelledby="process-title" data-process data-steps={JSON.stringify(steps)}>
+  <div class="wrap">
+    <div class="process__head">
+      <h2 id="process-title">{site.process.title}</h2>
+      <p>{site.process.note}</p>
+    </div>
+
+    <div class="process__now" aria-live="polite">
+      <p class="process__who" data-who>{first.who}</p>
+      <p class="process__line" data-line>{first.text}</p>
+    </div>
+
+    <div class="track" style={`--cols: ${cols}`}>
+      <button class="play" type="button" aria-label="Play" data-play>
+        <svg class="i-play" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5.2 3.3a1 1 0 0 1 1.5-.86l8 5.17a1.67 1.67 0 0 1 0 2.8l-8 5.15A1 1 0 0 1 5.2 14.7z" /></svg>
+        <svg class="i-pause" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3.6" height="12" rx="1" /><rect x="10.4" y="3" width="3.6" height="12" rx="1" /></svg>
+      </button>
+      <div class="wave" role="slider" tabindex="0" aria-label="Move through the process" aria-valuemin="1" aria-valuemax={steps.length} aria-valuenow="1" aria-valuetext={steps[0].title} data-wave>
+        {steps.map((s, i) => (
+          <div class:list={["seg", { "seg--dots": !s.voice }]} data-seg={i}>
+            {[0, 1].map(layer => (
+              <div class:list={["bars", { "bars--lit": layer === 1 }]} aria-hidden="true">
+                {bars[i].map(h => <span style={s.voice ? `height:${h}px` : undefined} />)}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <ol class="labels" style={`--cols: ${cols}`}>
+      {steps.map((s, i) => (
+        <li class:list={{ "is-on": i === 0 }} data-label={i}>
+          <span class="labels__title">{s.title}</span>
+          <span class="labels__meta">{s.meta}</span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="process__cta">
+      <a class="btn btn--light" href={tel}>Call {site.phone}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  type Line = { who: string; text: string; dur: number }
+  type Step = { title: string; lines: Line[]; dur: number }
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-process]")) {
+    const steps: Step[] = JSON.parse(root.dataset.steps!)
+    const total = steps.reduce((a, s) => a + s.dur, 0)
+    const segs = [...root.querySelectorAll<HTMLElement>("[data-seg]")]
+    const labels = [...root.querySelectorAll<HTMLElement>("[data-label]")]
+    const who = root.querySelector<HTMLElement>("[data-who]")!
+    const line = root.querySelector<HTMLElement>("[data-line]")!
+    const play = root.querySelector<HTMLButtonElement>("[data-play]")!
+    const wave = root.querySelector<HTMLElement>("[data-wave]")!
+    const starts = steps.map((_, i) => steps.slice(0, i).reduce((a, s) => a + s.dur, 0))
+
+    let t = 0, playing = false, last = 0, shown = ""
+
+    const render = () => {
+      let stepIdx = steps.length - 1
+      for (let i = 0; i < steps.length; i++) if (t < starts[i] + steps[i].dur) { stepIdx = i; break }
+      segs.forEach((seg, i) => {
+        const p = Math.min(1, Math.max(0, (t - starts[i]) / steps[i].dur))
+        seg.style.setProperty("--p", String(p))
+      })
+      labels.forEach((l, i) => l.classList.toggle("is-on", i === stepIdx))
+      // which line of the step is playing
+      let local = t - starts[stepIdx], cur = steps[stepIdx].lines[0]
+      for (const l of steps[stepIdx].lines) { cur = l; if (local < l.dur) break; local -= l.dur }
+      const key = cur.who + cur.text
+      if (key !== shown) {
+        shown = key
+        line.animate([{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }], { duration: 320, easing: "ease-out" })
+        who.textContent = cur.who
+        line.textContent = cur.text
+      }
+      wave.setAttribute("aria-valuenow", String(stepIdx + 1))
+      wave.setAttribute("aria-valuetext", steps[stepIdx].title)
+    }
+
+    const tick = (now: number) => {
+      if (!playing) return
+      t += (now - last) / 1000
+      last = now
+      if (t >= total) { t = total; setPlaying(false) }
+      render()
+      if (playing) requestAnimationFrame(tick)
+    }
+
+    const setPlaying = (on: boolean) => {
+      playing = on
+      root.classList.toggle("is-playing", on)
+      play.setAttribute("aria-label", on ? "Pause" : "Play")
+      if (on) {
+        if (t >= total) t = 0
+        last = performance.now()
+        requestAnimationFrame(tick)
+      }
+    }
+
+    const seekStep = (i: number) => {
+      t = starts[Math.max(0, Math.min(steps.length - 1, i))] + 0.001
+      render()
+    }
+
+    play.addEventListener("click", () => setPlaying(!playing))
+    wave.addEventListener("click", e => {
+      const seg = (e.target as HTMLElement).closest<HTMLElement>("[data-seg]")
+      if (!seg) return
+      const i = +seg.dataset.seg!, r = seg.getBoundingClientRect()
+      t = starts[i] + steps[i].dur * Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width))
+      render()
+    })
+    wave.addEventListener("keydown", e => {
+      const cur = +(wave.getAttribute("aria-valuenow") ?? 1) - 1
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") { seekStep(cur + 1); e.preventDefault() }
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") { seekStep(cur - 1); e.preventDefault() }
+      if (e.key === " " || e.key === "Enter") { setPlaying(!playing); e.preventDefault() }
+    })
+    render()
+  }
+</script>
+
+<style>
+  .process { margin-top: 32px; }
+  .process__head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+  .process__head h2 { font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
+  .process__head p { font-size: 16px; color: var(--on-ink); }
+
+  .process__now { margin-top: 64px; min-height: 160px; }
+  .process__who { font-size: 15px; color: var(--on-ink); }
+  .process__line { margin-top: 14px; max-width: 760px; font-size: 54px; line-height: 1.03; letter-spacing: -0.036em; font-weight: 500; color: var(--on-ink); text-wrap: balance; }
+
+  .track { display: grid; grid-template-columns: var(--cols); column-gap: 16px; align-items: center; margin-top: 64px; }
+  .play { display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 12px; background: var(--white); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform 0.15s; }
+  .play:active { transform: scale(0.94); }
+  .play svg { width: 18px; height: 18px; }
+  .i-pause, .is-playing .i-play { display: none; }
+  .is-playing .i-pause { display: block; }
+
+  .wave { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; cursor: pointer; border-radius: 8px; }
+  .seg { position: relative; height: 60px; cursor: pointer; }
+  .bars { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; overflow: hidden; }
+  .bars span { flex: 0 0 2px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.34); }
+  .bars--lit { clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0); }
+  .bars--lit span { background: var(--white); }
+  .seg--dots .bars span { flex-basis: 2px; height: 2px; }
+
+  .labels { display: grid; grid-template-columns: var(--cols); column-gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .labels li:first-child { grid-column: 2; }
+  .labels li { display: flex; flex-direction: column; gap: 6px; color: var(--on-ink-dim); transition: color 0.3s; }
+  .labels li.is-on { color: var(--white); }
+  .labels__title { font-size: 15px; font-weight: 500; }
+  .labels__meta { font-size: 14px; }
+
+  .process__cta { display: flex; justify-content: flex-end; margin-top: 56px; }
+
+  @media (max-width: 1199px) {
+    .process__line { font-size: 44px; }
+  }
+  @media (max-width: 809px) {
+    .process__head { flex-direction: column; gap: 4px; }
+    .process__head h2 { font-size: 18px; }
+    .process__head p { font-size: 15px; }
+    .process__now { margin-top: 40px; min-height: 140px; }
+    .process__line { font-size: 30px; }
+    .track { margin-top: 32px; column-gap: 10px; }
+    .seg { height: 48px; }
+    .bars span:nth-child(even) { display: none; }
+    .labels { grid-template-columns: 1fr 1fr; row-gap: 20px; }
+    .labels li:first-child { grid-column: auto; }
+    .process__cta { justify-content: flex-start; margin-top: 40px; }
+  }
+</style>
