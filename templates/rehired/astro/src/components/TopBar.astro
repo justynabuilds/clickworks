@@ -1,0 +1,11 @@
+---
+import { site } from "../data/site"
+---
+<header class="top column">
+  <a class="top__who" href="/">
+    <img src={site.photo} alt="" width={24} height={24} />
+    <span>{site.name}</span>
+    <span class="top__role t-meta">{site.role}</span>
+  </a>
+  <button class="tick" type="button" data-print="" aria-label="Download PDF"><span class="top__long">Download </span>PDF</button>
+</header>

@@ -1,0 +1,52 @@
+---
+// The letter that unfolds from the email address. It is moved and sent by src/scripts/letter.ts.
+import { letter, site } from "../data/site"
+import Arrow from "./Arrow.astro"
+
+const names = { gmail: "Gmail", outlook: "Outlook", mail: "Mail" }
+
+const { endpoint, apps, replies, topics, timeZone, greeting } = letter
+---
+<div class="letter" data-endpoint={endpoint} data-time-zone={timeZone} data-city={site.city} data-greeting={greeting}>
+  <span class="letter__address" aria-hidden="true">{site.email}</span>
+  <span class="letter__veil"></span>
+  <span class="letter__beam"></span>
+  <div class="letter__sheet" role="dialog" aria-modal="true" aria-label={`Write to ${site.email}`}>
+    <form class="letter__form" novalidate>
+      <div class="letter__head">
+        <span class="letter__bead"></span>
+        <span class="letter__soft">To</span>
+        <button class="letter__to" type="button" aria-label={`Copy ${site.email}`}>
+          <span>{site.email}</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 5.5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2ZM10.5 5.5V4.3a1.8 1.8 0 0 0-1.8-1.8H4.3a1.8 1.8 0 0 0-1.8 1.8v4.4a1.8 1.8 0 0 0 1.8 1.8h1.2" />
+            <path d="m3.5 8.4 2.9 2.8 6.1-6.4" />
+          </svg>
+        </button>
+        <span class="letter__time"></span>
+      </div>
+      <input class="letter__subject" name="subject" type="text" placeholder="Subject" aria-label="Subject" autocomplete="off" />
+      <div class="letter__topics" role="group" aria-label="Topics">
+        {topics.map((topic) => (
+          <button type="button" aria-pressed="false" data-subject={topic.subject} data-start={topic.start}>
+            <span class="tick">{topic.label}</span>
+          </button>
+        ))}
+      </div>
+      <textarea class="letter__message" name="message" rows={5} placeholder="Write your message" aria-label="Message"></textarea>
+      <div class="letter__bar">
+        <div class="letter__row">
+          <span class="letter__note">{replies}</span>
+          {apps.map((app) => <button class="letter__app" type="button" data-app={app}><span class="tick">{names[app]}</span></button>)}
+          <button class="letter__send" type="button" data-next=""><span class="tick">Send</span><Arrow /></button>
+        </div>
+        <div class="letter__row" inert>
+          <label for="letter-from">Where should I reply?</label>
+          <input id="letter-from" name="email" type="email" placeholder="you@email.com" aria-label="Where should I reply?" autocomplete="email" required />
+          <button class="letter__send" type="submit"><span class="tick">Send</span><Arrow /></button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <span class="sr-only" role="status"></span>
+</div>

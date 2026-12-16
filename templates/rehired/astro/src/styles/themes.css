@@ -1,0 +1,37 @@
+/* The six themes. Pick one with `theme` in src/data/site.ts, or change the colours here.
+   ink      words
+   ink-2    longer text
+   muted    quiet details
+   line     the underline of a link in a text
+   plate    the box you type your email in
+   paper    the page
+   light    the light from the drum, a soft step brighter than the page
+   veil     what dims the page behind the letter
+   drum     the drum itself */
+:root,
+[data-theme="porcelain"] {
+  --ink: #0f0f0f; --ink-2: #46463f; --muted: #6f6f69; --line: #bebeb8;
+  --plate: #efefec; --paper: #f5f7f7; --light: #ffffff; --veil: rgba(239, 239, 236, 0.78); --drum: #fefefd;
+}
+[data-theme="stone"] {
+  --ink: #1b1a17; --ink-2: #47443d; --muted: #69645b; --line: #b7b1a6;
+  --plate: #e4e0d8; --paper: #ece9e3; --light: #f4f1ec; --veil: rgba(228, 224, 216, 0.78); --drum: #fcfaf5;
+}
+[data-theme="sage"] {
+  --ink: #141a13; --ink-2: #3a4237; --muted: #5b6558; --line: #aab3a6;
+  --plate: #dde2da; --paper: #e7ebe5; --light: #f0f3ee; --veil: rgba(221, 226, 218, 0.78); --drum: #fafcf8;
+}
+[data-theme="slate"] {
+  --ink: #0e1a23; --ink-2: #3a4650; --muted: #5e6b76; --line: #aeb9c2;
+  --plate: #dee5ea; --paper: #e8eef2; --light: #f1f6fa; --veil: rgba(222, 229, 234, 0.78); --drum: #fafcfd;
+}
+[data-theme="night"] {
+  --ink: #f1f1ec; --ink-2: #c4c4bc; --muted: #8c8c85; --line: #4a4a46;
+  --plate: #1f1f1d; --paper: #151514; --light: #1b1b1a; --veil: rgba(21, 21, 20, 0.8); --drum: #2e2e2b;
+  color-scheme: dark;
+}
+[data-theme="midnight"] {
+  --ink: #eef2f6; --ink-2: #c2cbd4; --muted: #8794a2; --line: #3a4858;
+  --plate: #17202a; --paper: #0e141b; --light: #151a20; --veil: rgba(14, 20, 27, 0.8); --drum: #26313d;
+  color-scheme: dark;
+}

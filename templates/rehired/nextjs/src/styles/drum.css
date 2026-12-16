@@ -1,0 +1,26 @@
+/* The drum stays on the left while the page turns it. It shows once it is ready. */
+.drum { position: fixed; top: 0; left: 0; z-index: 5; width: 500px; height: 100vh; opacity: 0; touch-action: pan-y; transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.drum[data-ready] { opacity: 1; }
+.drum[data-ready="now"] { transition: none; }
+.drum canvas { display: block; width: 100%; height: 100%; }
+
+/* The light it throws across the paper, behind the words. */
+.light { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0; pointer-events: none; }
+
+/* A piece of work, shown in that light while you point at its link. */
+.slide { position: fixed; z-index: 20; opacity: 0; pointer-events: none; transform: scale(0.96); transform-origin: 0 50%; transition: opacity 0.22s ease, transform 0.22s ease; }
+.slide[data-on] { opacity: 1; transform: none; transition: opacity 0.42s cubic-bezier(0.2, 0.7, 0.1, 1), transform 0.55s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.slide::before {
+  content: ""; position: absolute; inset: -24px -24px -24px -52px; background: color-mix(in srgb, var(--light) 94%, transparent);
+  mask: linear-gradient(to right, transparent, #000 52px, #000 calc(100% - 24px), transparent), linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  mask-composite: intersect;
+}
+.slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; mix-blend-mode: multiply; filter: blur(3px); }
+.slide img[data-sharp] { filter: none; transition: filter 0.5s cubic-bezier(0.2, 0.7, 0.1, 1); }
+/* On a dark page it is turned to light lines on a dark wall. */
+:is([data-theme="night"], [data-theme="midnight"]) .slide img { mix-blend-mode: screen; filter: blur(3px) invert(1); }
+:is([data-theme="night"], [data-theme="midnight"]) .slide img[data-sharp] { filter: blur(0) invert(1); }
+
+@media (max-width: 1199.98px) { .drum { width: 168px; } }
+@media (max-width: 809.98px) { .drum { width: 76px; } }
+@media (prefers-reduced-motion: reduce) { .slide { transform: none; } .slide img { filter: none; transition: none; } }

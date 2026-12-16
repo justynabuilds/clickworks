@@ -1,0 +1,55 @@
+/* The headline ends level with the drum's lens, 46% of the way down the screen. */
+.hero { position: relative; top: -28px; display: flex; flex-direction: column; gap: 24px; padding-bottom: 136px; }
+.hero__line { display: flex; flex-direction: column; justify-content: flex-end; min-height: 46vh; }
+
+/* [your company] starts as fine marks and fills with ink from the left. */
+.js .measured {
+  --marks: color-mix(in srgb, var(--ink) 55%, transparent);
+  margin: -0.12em -0.2em -0.25em -0.12em; padding: 0.12em 0.2em 0.25em 0.12em;
+  background-image: linear-gradient(var(--ink), var(--ink)), repeating-linear-gradient(90deg, var(--marks) 0 1px, transparent 1px 4px);
+  background-repeat: no-repeat, repeat;
+  background-size: 0% 100%, auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.js .measured[data-fill] { background-size: 100% 100%, auto; transition: background-size 1.2s cubic-bezier(0.2, 0.7, 0.1, 1); }
+/* Once it is full it is ordinary text again. */
+.js .measured[data-fill="done"] { margin: 0; padding: 0; background: none; -webkit-text-fill-color: currentColor; }
+
+.work { display: grid; gap: 128px; }
+.job { display: grid; gap: 18px; padding-top: 19px; }
+.job header { display: grid; gap: 2px; }
+.job__title { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px 12px; }
+.job__title p { flex: none; }
+.job__story { display: grid; gap: 12px; }
+.job__work { padding-top: 4px; }
+
+.job__work, .writing ul { display: grid; gap: 10px; }
+.work-link { display: flex; justify-content: space-between; gap: 2px 16px; }
+.work-link .t-meta { flex: none; }
+
+.writing { display: grid; gap: 16px; padding-top: 128px; }
+
+.contact { display: grid; justify-items: start; gap: 14px; padding-top: 120px; }
+.contact p { font-size: 15px; }
+/* A long address gets smaller rather than leaving the column. */
+.email { --most: 40px; --room: 560px; position: relative; font-size: min(var(--most), var(--room) / var(--letters) * 2); line-height: 1.1; letter-spacing: -0.04em; white-space: nowrap; }
+.email__address { transition: opacity 0.35s ease; }
+.email__sent { position: absolute; left: 0; top: 0; color: var(--muted); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.email[data-open] { visibility: hidden; }
+.email[data-sent] .email__address { opacity: 0; transition: none; }
+.email[data-sent] .email__sent { opacity: 1; }
+
+@media (max-width: 1199.98px) {
+  .hero { padding-bottom: 112px; }
+  .email { --most: 36px; }
+}
+@media (max-width: 809.98px) {
+  .hero { top: -31px; padding-bottom: 96px; }
+  .work { gap: 96px; }
+  .job__title { flex-wrap: wrap; }
+  .work-link { flex-direction: column; align-items: flex-start; }
+  .email { --most: 22px; --room: calc(100vw - 114px); }
+}
+@media (prefers-reduced-motion: reduce) { .js .measured { margin: 0; padding: 0; background: none; -webkit-text-fill-color: currentColor; } }
+@media (forced-colors: active) { .js .measured { background: none; -webkit-text-fill-color: currentColor; } }

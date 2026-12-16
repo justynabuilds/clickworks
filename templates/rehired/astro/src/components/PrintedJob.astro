@@ -1,0 +1,17 @@
+---
+import type { Job } from "../data/jobs"
+import { months } from "../lib/career"
+import { work } from "../lib/work"
+import PrintedWork from "./PrintedWork.astro"
+
+interface Props { job: Job }
+
+const { job } = Astro.props
+const pieces = work.filter((piece) => piece.job === job.id)
+---
+<div class="cv__job">
+  <p class="cv__row cv__company"><span>{job.name}</span><span class="cv__soft">{months(job.start, job.end)}</span></p>
+  <p class="cv__title">{job.role}</p>
+  {job.story.map((text) => <p>{text}</p>)}
+  {pieces.length > 0 && <PrintedWork list={pieces} />}
+</div>

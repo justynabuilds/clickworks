@@ -1,0 +1,19 @@
+---
+// Every page: the drum on the left, the words beside it, and the CV that prints. `rest` holds the drum still.
+import type { Rest } from "../lib/career"
+import Drum from "./Drum.astro"
+import Footer from "./Footer.astro"
+import PrintedCv from "./PrintedCv.astro"
+import TopBar from "./TopBar.astro"
+
+interface Props { rest?: Rest }
+
+const { rest } = Astro.props
+---
+<Drum rest={rest} />
+<div class="page">
+  <TopBar />
+  <main id="main"><slot /></main>
+  <Footer />
+</div>
+<PrintedCv />

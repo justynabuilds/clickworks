@@ -1,0 +1,8 @@
+---
+import type { Piece } from "../lib/career"
+
+interface Props { list: Piece[] }
+
+const { list } = Astro.props
+---
+<ul>{list.map((piece) => <li class="cv__row"><span>{piece.title}</span><span class="cv__soft">{piece.kind}, {piece.date.slice(0, 4)}</span></li>)}</ul>

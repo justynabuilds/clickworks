@@ -64,13 +64,9 @@ With Pro:
 | Name | What it's for | Try it |
 | --- | --- | --- |
 | [Spotter](templates/spotter) | Personal trainer | [Live](https://clickworks.dev/templates/spotter) |
+| [Rehired](templates/rehired) | CV | [Live](https://clickworks.dev/templates/rehired) |
+| [Roastline, with Pro](pro/roastline) | Phone agent | [Live](https://clickworks.dev/templates/roastline) |
 | [Headroom, with Pro](pro/headroom) | Startup | [Live](https://clickworks.dev/templates/headroom) |
-
-## Claude skills
-
-| Name | What it's for | Try it |
-| --- | --- | --- |
-| [Clickworks skill](skills/clickworks) | Adds components to your site | [Live](https://clickworks.dev/skills/clickworks/SKILL.md) |
 
 ## Add a component
 
@@ -94,4 +90,4 @@ npx shadcn@latest add https://raw.githubusercontent.com/justynabuilds/clickworks
 
 ## Licence
 
-The code here is MIT, see [LICENSE](LICENSE). Two things aren't covered by it: the Pro components and the photos in `templates/spotter`.
+The code here is MIT, see [LICENSE](LICENSE). Two things aren't covered by it: the Pro components and the photos in `templates`.

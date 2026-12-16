@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from "astro:content"
+import Page from "../../components/Page.astro"
+import Base from "../../layouts/Base.astro"
+
+export const getStaticPaths = async () => (await getCollection("work")).map((piece) => ({ params: { slug: piece.id }, props: { piece } }))
+
+const { piece } = Astro.props
+const { title, summary, kind, date, cover, alt } = piece.data
+const { Content } = await render(piece)
+---
+<Base title={title} description={summary} image={cover} type="article">
+  <Page rest={{ month: date, title }}>
+    <article class="piece column">
+      <p><a class="tick" href="/">Back to the CV</a></p>
+      <header>
+        <p class="t-meta">{kind} · {date.slice(0, 4)}</p>
+        <h1 class="t-page">{title}</h1>
+        <p class="t-lead">{summary}</p>
+      </header>
+      {cover && <img src={cover} alt={alt} width={1680} height={1120} fetchpriority="high" />}
+      <div class="story t-body"><Content /></div>
+    </article>
+  </Page>
+</Base>

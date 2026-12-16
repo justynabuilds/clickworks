@@ -1,0 +1,20 @@
+---
+import type { Job as Details } from "../data/jobs"
+import { years, type Piece } from "../lib/career"
+import WorkLink from "./WorkLink.astro"
+
+interface Props { job: Details; work: Piece[] }
+
+const { job, work } = Astro.props
+---
+<article class="job" data-job={job.id}>
+  <header>
+    <div class="job__title">
+      <h2 class="t-title">{job.name}</h2>
+      <p class="t-meta">{years(job.start, job.end)}</p>
+    </div>
+    <p class="t-meta">{job.role}</p>
+  </header>
+  <div class="job__story t-small">{job.story.map((text) => <p>{text}</p>)}</div>
+  {work.length > 0 && <ul class="job__work">{work.map((piece) => <WorkLink piece={piece} note={piece.kind} />)}</ul>}
+</article>

@@ -1,0 +1,17 @@
+/* A page about one piece of work, or an essay. */
+.piece { display: grid; gap: 24px; padding: 148px 0 220px; }
+.piece header { display: grid; gap: 10px; }
+.piece > img { width: 100%; border-radius: 2px; }
+
+.story { padding-top: 24px; }
+.story > * + * { margin-top: 20px; }
+.story h2 { margin-top: 48px; color: var(--ink); }
+.story > h2:first-child { margin-top: 0; }
+.story h2 + * { margin-top: 8px; }
+.story ul, .story ol { margin-bottom: 0; padding-left: 1.25em; list-style: revert; }
+.story a { color: var(--ink); text-decoration: underline 1px var(--line); text-underline-offset: 3px; transition: text-decoration-color 0.2s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.story img { border-radius: 2px; }
+@media (hover: hover) { .story a:hover { text-decoration-color: var(--ink); } }
+
+@media (max-width: 1199.98px) { .piece { padding: 120px 0 200px; } }
+@media (max-width: 809.98px) { .piece { padding: 112px 0 180px; } .story { padding-top: 16px; } .story h2 { margin-top: 40px; } }

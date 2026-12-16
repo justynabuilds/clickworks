@@ -1,0 +1,33 @@
+---
+// The one page CV. It is only ever seen on paper: Download PDF, or Print in any browser.
+import { jobs } from "../data/jobs"
+import { site } from "../data/site"
+import { bracket } from "../lib/career"
+import { work } from "../lib/work"
+import PrintedJob from "./PrintedJob.astro"
+import PrintedWork from "./PrintedWork.astro"
+
+const experience = jobs.filter((job) => !job.education)
+const education = jobs.filter((job) => job.education)
+const writing = work.filter((piece) => !piece.job)
+const { before, inside, after } = bracket(site.availability)
+---
+<div class="cv">
+  <div class="cv__head">
+    <img src={site.photo} alt="" />
+    <div>
+      <p class="cv__name">{site.name}</p>
+      <p class="cv__role">{site.role}, {site.city}</p>
+    </div>
+    <div class="cv__contact">
+      <p>{site.email}</p>
+      <p>{new URL(site.url).hostname}</p>
+      <p class="cv__soft" hidden>For <span data-company="name"></span></p>
+    </div>
+  </div>
+  <div class="cv__part"><p>Profile</p><p class="cv__intro">{site.intro}</p></div>
+  <div class="cv__part"><p>Experience</p><div>{experience.map((job) => <PrintedJob job={job} />)}</div></div>
+  {education.length > 0 && <div class="cv__part"><p>Education</p><div>{education.map((job) => <PrintedJob job={job} />)}</div></div>}
+  {writing.length > 0 && <div class="cv__part"><p>Writing</p><PrintedWork list={writing} /></div>}
+  <div class="cv__part"><p>Availability</p><p>{before}<span data-company="owner">{inside}</span>{after}</p></div>
+</div>

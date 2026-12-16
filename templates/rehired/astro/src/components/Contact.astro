@@ -1,0 +1,14 @@
+---
+// The address is an ordinary email link. With JavaScript it opens the letter instead.
+import { letter, site } from "../data/site"
+import { bracket } from "../lib/career"
+
+const { before, inside, after } = bracket(site.contact)
+---
+<section class="contact column" id="contact">
+  <p class="t-small">{before}<span data-company="owner">{inside}</span>{after}</p>
+  <a class="email" href={`mailto:${site.email}`} style={{ "--letters": site.email.length }}>
+    <span class="email__address tick tick--large">{site.email}</span>
+    <span class="email__sent" aria-hidden="true">{`Sent to ${letter.firstName}`}</span>
+  </a>
+</section>

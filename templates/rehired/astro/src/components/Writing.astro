@@ -1,0 +1,13 @@
+---
+// Anything that doesn't belong to a job.
+import { work } from "../lib/work"
+import WorkLink from "./WorkLink.astro"
+
+const writing = work.filter((piece) => !piece.job)
+---
+{writing.length > 0 && (
+  <section class="writing column" id="writing">
+    <h2 class="t-title">Writing</h2>
+    <ul>{writing.map((piece) => <WorkLink piece={piece} note={piece.date.slice(0, 4)} />)}</ul>
+  </section>
+)}

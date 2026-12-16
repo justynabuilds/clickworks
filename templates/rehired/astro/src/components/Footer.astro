@@ -1,0 +1,9 @@
+---
+import { site } from "../data/site"
+
+const { note, link } = site.footer
+---
+<footer class="footer column">
+  <p class="t-meta">{note}</p>
+  <p><a class="tick" href={link.href}>{link.label}</a></p>
+</footer>

@@ -1,0 +1,41 @@
+---
+import "../styles/all.css"
+import { site } from "../data/site"
+import sans from "../fonts/instrument-sans-400.woff2?url"
+
+interface Props { title?: string; description?: string; image?: string; type?: "website" | "article" }
+
+const { title, description = site.description, image = "/images/og.png", type = "website" } = Astro.props
+const full = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`
+const address = new URL(Astro.url.pathname, Astro.site)
+---
+<!doctype html>
+<html lang="en-GB" data-theme={site.theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href={sans} crossorigin />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title ?? full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Lets the styles know there is JavaScript before anything is drawn. -->
+    <script is:inline>document.documentElement.classList.add("js")</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+    <script>
+      import { start } from "../scripts/main"
+      start()
+    </script>
+  </body>
+</html>

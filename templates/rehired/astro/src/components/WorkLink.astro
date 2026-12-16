@@ -1,0 +1,12 @@
+---
+// Pointing at one throws its cover into the drum's light.
+import type { Piece } from "../lib/career"
+
+interface Props { piece: Piece; note: string }
+
+const { piece, note } = Astro.props
+---
+<li class="work-link">
+  <a class="tick" href={piece.href} data-cover={piece.cover}>{piece.title}</a>
+  <span class="t-meta">{note}</span>
+</li>

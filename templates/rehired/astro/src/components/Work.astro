@@ -1,0 +1,8 @@
+---
+import { jobs } from "../data/jobs"
+import { work } from "../lib/work"
+import Job from "./Job.astro"
+---
+<section class="work column" id="work">
+  {jobs.map((job) => <Job job={job} work={work.filter((piece) => piece.job === job.id)} />)}
+</section>

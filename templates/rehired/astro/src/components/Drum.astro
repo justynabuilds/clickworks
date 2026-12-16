@@ -1,0 +1,13 @@
+---
+// The drum is drawn by src/scripts/drum.ts from the list in data-career.
+import { career, type Rest } from "../lib/career"
+import { work } from "../lib/work"
+
+interface Props { rest?: Rest }
+
+const { rest } = Astro.props
+---
+<canvas class="light" aria-hidden="true" />
+<div class="drum" role="img" aria-label="A career printed round a turning drum, read through a small lens." data-career={JSON.stringify(career(work, rest))}>
+  <canvas />
+</div>
