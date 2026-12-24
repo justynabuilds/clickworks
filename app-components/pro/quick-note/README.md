@@ -1,6 +1,6 @@
 # Quick Note
 
-A small memo pad for the thought you’d lose otherwise. Write on the top sheet and stick it: the sheet peels up from its bottom edge, comes off the glue and lands at the top of your notes while the others make room. A note comes off the board from its corner, and Undo puts it back the way it went. With storageKey the notes, and the one you were writing, are still there after a reload.
+A memo pad for the thought you’d lose otherwise. Write on the top sheet and stick it: the sheet peels off the pad from its corner, with your words on it, and lands on top of your notes while the others make room. The pad holds exactly as many sheets as there are free places, so you see it get thinner, down to the cardboard. A note you take off rolls up, and Undo rolls it back out. With storageKey the notes, and the one you were writing, are still there after a reload.
 
 ![What it looks like](preview.webp)
 

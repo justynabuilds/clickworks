@@ -25,6 +25,25 @@ With Pro:
 
 | Name | What it's for | Try it |
 | --- | --- | --- |
+| [Tall Link](website-components/pro/tall-link) | Text link | [Live](https://clickworks.dev/works/tall-link) |
+| [Swell Link](website-components/pro/swell-link) | Text link | [Live](https://clickworks.dev/works/swell-link) |
+| [Dent Link](website-components/pro/dent-link) | Text link | [Live](https://clickworks.dev/works/dent-link) |
+| [Floating Ink](website-components/pro/floating-ink) | Animated background | [Live](https://clickworks.dev/works/floating-ink) |
+| [Long Breath](website-components/pro/long-breath) | Animated background | [Live](https://clickworks.dev/works/long-breath) |
+| [Combed Grid](website-components/pro/combed-grid) | Animated background | [Live](https://clickworks.dev/works/combed-grid) |
+| [Two Stones](website-components/pro/two-stones) | Animated background | [Live](https://clickworks.dev/works/two-stones) |
+| [Fine Grain](website-components/pro/fine-grain) | Animated background | [Live](https://clickworks.dev/works/fine-grain) |
+| [Late Slices](website-components/pro/late-slices) | Animated background | [Live](https://clickworks.dev/works/late-slices) |
+| [Quarter Turn](website-components/pro/quarter-turn) | Animated background | [Live](https://clickworks.dev/works/quarter-turn) |
+| [Half Light](website-components/pro/half-light) | Theme switch | [Live](https://clickworks.dev/works/half-light) |
+| [Next Line](website-components/pro/next-line) | Copy payment details | [Live](https://clickworks.dev/works/next-line) |
+| [Way There](website-components/pro/way-there) | How to get there | [Live](https://clickworks.dev/works/way-there) |
+| [Drum Search](website-components/pro/drum-search) | Site search | [Live](https://clickworks.dev/works/drum-search) |
+| [Pocket Menu](website-components/pro/pocket-menu) | Site menu | [Live](https://clickworks.dev/works/pocket-menu) |
+| [First Letter](website-components/pro/first-letter) | Newsletter sign-up | [Live](https://clickworks.dev/works/first-letter) |
+| [Book a Table](website-components/pro/book-a-table) | Table booking | [Live](https://clickworks.dev/works/book-a-table) |
+| [Date Picker](website-components/pro/date-picker) | Date and range picker | [Live](https://clickworks.dev/works/date-picker) |
+| [Waiting Line](website-components/pro/waiting-line) | Waitlist sign-up | [Live](https://clickworks.dev/works/waiting-line) |
 | [Contact Form](website-components/pro/contact-form) | Contact form | [Live](https://clickworks.dev/works/contact-form) |
 | [Verification Code](website-components/pro/verification-code) | Code input | [Live](https://clickworks.dev/works/verification-code) |
 | [New Password](website-components/pro/new-password) | Password field | [Live](https://clickworks.dev/works/new-password) |
@@ -32,8 +51,10 @@ With Pro:
 | [File Drop](website-components/pro/file-drop) | File upload | [Live](https://clickworks.dev/works/file-drop) |
 | [Profile Photo](website-components/pro/avatar-upload) | Profile photo | [Live](https://clickworks.dev/works/avatar-upload) |
 | [Dropdown](website-components/pro/dropdown) | Dropdown menu | [Live](https://clickworks.dev/works/dropdown) |
-| [Hold to Confirm](website-components/pro/hold-confirm) | Hold to confirm button | [Live](https://clickworks.dev/works/hold-confirm) |
+| [Hold to Confirm](website-components/pro/hold-confirm) | Confirm button | [Live](https://clickworks.dev/works/hold-confirm) |
 | [Shortcut](website-components/pro/shortcut) | Keyboard shortcuts list | [Live](https://clickworks.dev/works/shortcut) |
+| [Size Finder](website-components/pro/size-finder) | Size guide | [Live](https://clickworks.dev/works/size-finder) |
+| [Big Star](website-components/pro/big-star) | Review form | [Live](https://clickworks.dev/works/big-star) |
 | [Add to Basket](website-components/pro/add-to-basket) | Add to cart | [Live](https://clickworks.dev/works/add-to-basket) |
 | [Team Pricing](website-components/pro/team-pricing) | Pricing calculator | [Live](https://clickworks.dev/works/team-pricing) |
 | [Reviews](website-components/pro/reviews) | Testimonials | [Live](https://clickworks.dev/works/reviews) |
@@ -42,6 +63,7 @@ With Pro:
 | [Save Ribbon](website-components/pro/save-ribbon) | Save button | [Live](https://clickworks.dev/works/save-ribbon) |
 | [Score Dial](website-components/pro/nps-survey) | Feedback survey | [Live](https://clickworks.dev/works/nps-survey) |
 | [Opening Hours](website-components/pro/opening-hours) | Opening hours | [Live](https://clickworks.dev/works/opening-hours) |
+| [On this page](website-components/pro/on-this-page) | Table of contents | [Live](https://clickworks.dev/works/on-this-page) |
 
 ## App components
 

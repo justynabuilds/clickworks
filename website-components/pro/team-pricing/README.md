@@ -1,6 +1,6 @@
 # Team Pricing
 
-For plans priced by the person. Pull the knob round, hold plus or minus, or type a number: a paper rosette opens by a pleat for each person, and the price in the middle follows your hand. Each pleat is as long as what that person costs, so the rim winds in as the discount grows. Pay yearly and the free months are cut off every pleat in one ring, which falls away. It’s real 3D with one soft light, and it leans towards the mouse.
+For plans priced by the person. Pull the knob round, hold plus or minus, or type a number: a paper rosette opens by a pleat for each person, and the price in the middle follows your hand. Each pleat is as long as what that person costs, so the rim winds in as the discount grows. The person you’re on stands in ink. Point at anyone else and the ink runs to them, and the line below says what they cost. Pay yearly and the free months are cut off every pleat.
 
 ![What it looks like](preview.webp)
 

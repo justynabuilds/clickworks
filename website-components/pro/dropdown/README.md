@@ -1,6 +1,6 @@
 # Dropdown
 
-For a Sort, Filter or Options button. The button is a small sheet of paper: press it and that same sheet grows from its corner into the list, while its words stay exactly where they were as the top line. A choice can have a list of its own, which opens inside the same sheet, with a way back at the top. One quiet highlight glides between the rows under the pointer and the arrow keys, and the chosen row gets a tick drawn in one stroke. Pick one thing, tick several, follow a link or run an action. It opens upwards or to the other side where there's no room.
+For a Sort, Filter or Options button. The choice sits on ink in the button. Press it and the button pours open into the list, starting under your finger, while its words stay exactly where they were as the top line. The ink falls to the chosen row, follows the pointer and the arrow keys, and carries your new choice back up into the button. A choice can have a list of its own, which opens inside the same sheet, with a way back at the top. Menus where nothing stays chosen, like actions and tick boxes, keep a quiet grey highlight instead. It opens upwards or to the other side where there’s no room.
 
 ![What it looks like](preview.webp)
 

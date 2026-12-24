@@ -102,7 +102,7 @@ export const styles = /* css */ `
 .cp-glare { position: absolute; inset: 3px; border-radius: 6px; pointer-events: none; background: linear-gradient(172deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 46%, rgba(255,255,255,0) 47%); }
 .cp-spacer { flex: 1; }
 .cp-micro { font: 500 7.5px/1 var(--cp-vf); letter-spacing: 0.18em; color: var(--cp-eng); text-shadow: var(--cp-engs); margin-right: 2px; }
-.cp-well-key { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #0f0f10; box-shadow: inset 0 2px 3px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.07); }
+.cp-well-key { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; background: #0f0f10; box-shadow: inset 0 2px 3px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.07); }
 .cp-ring { position: absolute; inset: 1.5px; border-radius: 50%; pointer-events: none; transition: box-shadow 0.4s; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cp-a) 18%, transparent); }
 .cp-ready .cp-ring { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cp-a) 75%, transparent), 0 0 10px color-mix(in srgb, var(--cp-a) 18%, transparent), inset 0 0 6px color-mix(in srgb, var(--cp-a) 25%, transparent); }
 .cp-scanning .cp-ring { animation: cp-breathe 0.9s ease-in-out infinite; }
@@ -142,7 +142,10 @@ export const styles = /* css */ `
 .cp-light .cp-lcd { box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.9), 0 0 0 0.5px var(--cp-hair), 0 1px 0 #fff; }
 .cp-light .cp-well-key { background: color-mix(in srgb, var(--cp-b) 88%, black); box-shadow: inset 0 1.5px 2.5px rgba(16, 18, 40, 0.28), 0 1px 0 #fff; }
 .cp-light .cp-start { box-shadow: inset 0 1px 0.5px rgb(255 255 255 / calc(0.42 * var(--_sheen))), inset 0 -2.5px 4px color-mix(in srgb, color-mix(in srgb, var(--cp-a) 24%, black) 30%, transparent), 0 1px 1.5px rgba(16, 18, 40, 0.3), 0 3px 6px rgba(16, 18, 40, 0.16); }
+.cp-light .cp-start:is(.cp-down, :active) { box-shadow: inset 0 1px 0.5px rgba(255,240,232,0.22), inset 0 -2px 3px rgba(0,0,0,0.2), 0 0.5px 0.5px rgba(16, 18, 40, 0.3), 0 1px 2px rgba(16, 18, 40, 0.18); }
 .cp-light .cp-page::after { box-shadow: 0 0 0 0.5px var(--cp-soft), 0 1px 2px rgba(16, 18, 40, 0.12), 0 6px 12px -6px rgba(16, 18, 40, 0.18); }
+.cp-light .cp-page.cp-out::after { box-shadow: var(--cp-ps); }
+.cp-light .cp-page.cp-held::after { box-shadow: var(--cp-ps-lift); }
 .cp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `
 

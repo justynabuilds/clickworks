@@ -21,6 +21,25 @@ A page for each, with a picture and the live demo. The code comes with [Clickwor
 
 | Name | What it's for | Try it |
 | --- | --- | --- |
+| [Tall Link](pro/tall-link) | Text link | [Live](https://clickworks.dev/works/tall-link) |
+| [Swell Link](pro/swell-link) | Text link | [Live](https://clickworks.dev/works/swell-link) |
+| [Dent Link](pro/dent-link) | Text link | [Live](https://clickworks.dev/works/dent-link) |
+| [Floating Ink](pro/floating-ink) | Animated background | [Live](https://clickworks.dev/works/floating-ink) |
+| [Long Breath](pro/long-breath) | Animated background | [Live](https://clickworks.dev/works/long-breath) |
+| [Combed Grid](pro/combed-grid) | Animated background | [Live](https://clickworks.dev/works/combed-grid) |
+| [Two Stones](pro/two-stones) | Animated background | [Live](https://clickworks.dev/works/two-stones) |
+| [Fine Grain](pro/fine-grain) | Animated background | [Live](https://clickworks.dev/works/fine-grain) |
+| [Late Slices](pro/late-slices) | Animated background | [Live](https://clickworks.dev/works/late-slices) |
+| [Quarter Turn](pro/quarter-turn) | Animated background | [Live](https://clickworks.dev/works/quarter-turn) |
+| [Half Light](pro/half-light) | Theme switch | [Live](https://clickworks.dev/works/half-light) |
+| [Next Line](pro/next-line) | Copy payment details | [Live](https://clickworks.dev/works/next-line) |
+| [Way There](pro/way-there) | How to get there | [Live](https://clickworks.dev/works/way-there) |
+| [Drum Search](pro/drum-search) | Site search | [Live](https://clickworks.dev/works/drum-search) |
+| [Pocket Menu](pro/pocket-menu) | Site menu | [Live](https://clickworks.dev/works/pocket-menu) |
+| [First Letter](pro/first-letter) | Newsletter sign-up | [Live](https://clickworks.dev/works/first-letter) |
+| [Book a Table](pro/book-a-table) | Table booking | [Live](https://clickworks.dev/works/book-a-table) |
+| [Date Picker](pro/date-picker) | Date and range picker | [Live](https://clickworks.dev/works/date-picker) |
+| [Waiting Line](pro/waiting-line) | Waitlist sign-up | [Live](https://clickworks.dev/works/waiting-line) |
 | [Contact Form](pro/contact-form) | Contact form | [Live](https://clickworks.dev/works/contact-form) |
 | [Verification Code](pro/verification-code) | Code input | [Live](https://clickworks.dev/works/verification-code) |
 | [New Password](pro/new-password) | Password field | [Live](https://clickworks.dev/works/new-password) |
@@ -28,8 +47,10 @@ A page for each, with a picture and the live demo. The code comes with [Clickwor
 | [File Drop](pro/file-drop) | File upload | [Live](https://clickworks.dev/works/file-drop) |
 | [Profile Photo](pro/avatar-upload) | Profile photo | [Live](https://clickworks.dev/works/avatar-upload) |
 | [Dropdown](pro/dropdown) | Dropdown menu | [Live](https://clickworks.dev/works/dropdown) |
-| [Hold to Confirm](pro/hold-confirm) | Hold to confirm button | [Live](https://clickworks.dev/works/hold-confirm) |
+| [Hold to Confirm](pro/hold-confirm) | Confirm button | [Live](https://clickworks.dev/works/hold-confirm) |
 | [Shortcut](pro/shortcut) | Keyboard shortcuts list | [Live](https://clickworks.dev/works/shortcut) |
+| [Size Finder](pro/size-finder) | Size guide | [Live](https://clickworks.dev/works/size-finder) |
+| [Big Star](pro/big-star) | Review form | [Live](https://clickworks.dev/works/big-star) |
 | [Add to Basket](pro/add-to-basket) | Add to cart | [Live](https://clickworks.dev/works/add-to-basket) |
 | [Team Pricing](pro/team-pricing) | Pricing calculator | [Live](https://clickworks.dev/works/team-pricing) |
 | [Reviews](pro/reviews) | Testimonials | [Live](https://clickworks.dev/works/reviews) |
@@ -38,3 +59,4 @@ A page for each, with a picture and the live demo. The code comes with [Clickwor
 | [Save Ribbon](pro/save-ribbon) | Save button | [Live](https://clickworks.dev/works/save-ribbon) |
 | [Score Dial](pro/nps-survey) | Feedback survey | [Live](https://clickworks.dev/works/nps-survey) |
 | [Opening Hours](pro/opening-hours) | Opening hours | [Live](https://clickworks.dev/works/opening-hours) |
+| [On this page](pro/on-this-page) | Table of contents | [Live](https://clickworks.dev/works/on-this-page) |

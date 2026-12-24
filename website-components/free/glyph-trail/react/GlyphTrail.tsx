@@ -47,6 +47,8 @@ export interface GlyphTrailProps {
   wander?: boolean
   /** Drift speed of the gradient. 0 keeps it still. Always still with an image and for reduced motion. */
   drift?: number
+  /** How strongly it shows, 0 to 1. Default 1. The background colour stays as it is. */
+  opacity?: number
   /** How broad the gradient's folds are: below 1 shows more of the pattern, above 1 zooms in. */
   patternSize?: number
   /** Colours in the light theme. */
@@ -208,6 +210,7 @@ export function GlyphTrail({
   wander = false,
   drift = 1,
   patternSize = 0.45,
+  opacity,
   colors,
   darkColors,
   theme = "auto",
@@ -443,17 +446,36 @@ export function GlyphTrail({
     let lastY: number | null = null
     let pointerX: number | null = null
     let pointerY: number | null = null
+    // a finger that has lifted ends its line, so the next one starts its own
+    let lifted = false
+    const onLift = () => {
+      if (pointerX === null) return
+      lifted = true
+      kick()
+    }
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" && !latest.current.touch) return
+      // fingers are followed below: the browser stops telling pointers about them once the page scrolls
+      if (e.pointerType === "touch" || (e.pointerType !== "mouse" && !latest.current.touch)) return
+      follow(e.clientX, e.clientY)
+    }
+    const onTouch = (e: TouchEvent) => {
+      const finger = e.touches[0]
+      if (finger && latest.current.touch) follow(finger.clientX, finger.clientY)
+    }
+    const follow = (clientX: number, clientY: number) => {
+      if (lifted) {
+        lifted = false
+        lastX = lastY = null
+      }
       const box = host.getBoundingClientRect()
       const scale = box.width / (host.offsetWidth || 1)
       const margin = latest.current.radius * scale
-      if (e.clientX < box.left - margin || e.clientX > box.right + margin || e.clientY < box.top - margin || e.clientY > box.bottom + margin) {
+      if (clientX < box.left - margin || clientX > box.right + margin || clientY < box.top - margin || clientY > box.bottom + margin) {
         lastX = lastY = pointerX = pointerY = null
         return
       }
-      pointerX = (e.clientX - box.left) / scale / cell
-      pointerY = (e.clientY - box.top) / scale / cell
+      pointerX = (clientX - box.left) / scale / cell
+      pointerY = (clientY - box.top) / scale / cell
       if (Math.abs(Math.round(cell * Math.min(4, Math.max(1, (devicePixelRatio || 1) * scale))) - cellPx) > 0) resize()
       kick()
     }
@@ -462,6 +484,9 @@ export function GlyphTrail({
       kick()
     }
     addEventListener("pointermove", onMove, { passive: true })
+    addEventListener("touchmove", onTouch, { passive: true })
+    addEventListener("touchend", onLift)
+    addEventListener("touchcancel", onLift)
     document.addEventListener("pointerleave", onLeave)
     addEventListener("blur", onLeave)
 
@@ -537,6 +562,10 @@ export function GlyphTrail({
         lastX = pointerX
         lastY = pointerY
       }
+      if (lifted) {
+        lifted = false
+        lastX = lastY = pointerX = pointerY = null
+      }
       const roaming = opts.wander && !opts.still && pointerX === null
       if (roaming) {
         if (roam(dt, brush, opts.strength)) alive = dirty = true
@@ -595,6 +624,9 @@ export function GlyphTrail({
       ro.disconnect()
       document.removeEventListener("visibilitychange", onVisibility)
       removeEventListener("pointermove", onMove)
+      removeEventListener("touchmove", onTouch)
+      removeEventListener("touchend", onLift)
+      removeEventListener("touchcancel", onLift)
       removeEventListener("resize", resize)
       document.removeEventListener("pointerleave", onLeave)
       removeEventListener("blur", onLeave)
@@ -609,7 +641,7 @@ export function GlyphTrail({
       <style href="cwgt-css" precedence="medium">
         {CSS}
       </style>
-      <canvas ref={canvasRef} />
+      <canvas ref={canvasRef} style={opacity === undefined ? undefined : { opacity: Math.min(1, Math.max(0, opacity)) }} />
       <i />
       <i />
       <i />

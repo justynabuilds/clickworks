@@ -1,6 +1,6 @@
 # Verification Code
 
-For signing in, confirming an address, or a second step after a password. Every box is a small wheel: type a digit and it rolls there. Paste the code, or let the phone fill it in, and all six spin one after another. While you check it the wheels rock, as if someone tried the lock. A wrong code rolls back to blank and says how many tries are left. A right one closes up into one code with a check. Resending, its countdown, expiry and locking are all built in.
+For signing in, confirming an address, or a second step after a password. Type a digit and the ink flows on to the next place. Paste the code, or let the phone fill it in, and it runs the whole way. With the last digit in, it covers the row while the code is checked, and stays there when it’s right. A wrong code gets a shake, the ink runs back to the start, and the line underneath says how many tries are left. Resending, its countdown, expiry and locking are all built in.
 
 ![What it looks like](preview.webp)
 

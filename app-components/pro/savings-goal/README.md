@@ -1,6 +1,6 @@
 # Savings Goal
 
-Saving for something, month by month. Every month until the goal stands as a column: what was put by in the months behind, what’s in this month, and what each month ahead still needs. Take hold of this month’s column and pull, or add an amount, and the months ahead even out under your hand while every figure changes digit by digit. Reach the goal and the months ahead sink away.
+Saving for something, month by month. Dark blocks are money put by, light ones are what each month ahead still needs. Take hold of this month and pull, or press an amount: the light tops tip away from your hand like one surface, then even out, while every figure changes digit by digit. Reach the goal and the months ahead sink away, and the months you saved take the whole width.
 
 ![What it looks like](preview.webp)
 

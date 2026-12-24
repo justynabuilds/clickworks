@@ -1,6 +1,6 @@
 # Daily Log
 
-A week of glasses on a shelf, one for each day, for water or anything else you count in small amounts. Drag a glass up and water pours in, with a sound that rises as it fills; let go and it settles on the nearest step with a small slosh. Earlier and Later slide the shelf to another week, and the water leans as the shelf starts and stops. The week’s average is the big figure, and every figure changes digit by digit.
+For water, or anything else you count in small daily amounts. The seven days are levels in one body of water: pull a day up and the surface swells after your hand, let go and it settles on the nearest step with a small wave. A tap adds one step. Come near with a mouse and the water rises a little to meet you. The week’s average is the big figure, and two buttons slide the water to the week before and after.
 
 ![What it looks like](preview.webp)
 

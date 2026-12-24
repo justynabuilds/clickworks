@@ -1,6 +1,6 @@
 # Tear Ticket
 
-For an event page, a booking confirmation or an invite. The ticket is one light sheet with a foil title and one dark stub, joined by a perforated line. Pull the stub and the paper stretches first, then the tear runs down the perforation with the fibres showing and a soft crackle, the stub curls away, and a stamp presses into what's left. Let go early and it stays half torn. Tilt it with the mouse and the foil and the holographic strip catch the light.
+For an event page, a booking confirmation or an invite. The ticket is one light sheet with a foil title and one dark stub, joined by a perforated line. Pull the stub and the paper stretches first, then the tear runs down the perforation with the fibres showing and a soft crackle, the stub curls away, and a stamp presses into what’s left. Let go early and it stays half torn. Tilt it with the mouse and the foil and the holographic strip catch the light.
 
 ![What it looks like](preview.webp)
 

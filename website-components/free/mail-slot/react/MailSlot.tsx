@@ -115,15 +115,15 @@ const MESSAGES: MailSlotMessages = {
   again: "Send another",
   empty: "Add your email address first.",
   invalid: "That address is missing something. Try name@example.com.",
-  failed: "The list didn't answer. Your address is still on the card, try again.",
-  thanksTitle: "It's in the post.",
+  failed: "The list didn’t answer. Your address is still on the card, try again.",
+  thanksTitle: "It’s in the post.",
   thanksText: "Watch your inbox for one short confirmation email.",
 }
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 // useLayoutEffect warns during server rendering, so fall back to useEffect there.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect
-const MIN_WIDTH = 320
+const MIN_WIDTH = 288
 
 // A damped spring, stepped in four substeps so stiff ones stay stable. Returns true once it has settled.
 type Spring = { x: number; v: number }
@@ -384,7 +384,25 @@ const DARK = `
   --_cardfield:#E6E6EA;
   ${parts("d")}`
 
-const CSS = `
+/** Keeps a site's own rules for plain tags (button, form, h2, svg) out. Weaker than any class, so yours still win. */
+const guard = (c: string) => {
+  const on = (tags: string) => `:where(.${c}) :is(${tags}):not(x y z)`
+  return `
+:is(section,article,figure,form,nav,div):where(.${c}):not(x y z){margin:0;padding:0}
+${on("button,input,textarea,select")}{width:auto;min-width:0;min-height:0;margin:0;letter-spacing:normal;text-transform:none;text-shadow:none;box-shadow:none}
+${on("section,article,figure,blockquote,form,nav,header,footer,p,ul,ol,li,label")}{margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-family:inherit;font-size:inherit;font-weight:inherit;font-style:inherit;line-height:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("ul,ol,li")}{list-style:none}
+${on("h1,h2,h3,h4")}{margin:0;padding:0;border:0;color:inherit;font-family:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("a,span,b,i,em,small")}{letter-spacing:inherit;text-transform:inherit}
+${on("label")}{display:inline}
+${on("svg")}{stroke:inherit}
+${on("svg")}:where(:not([fill])){fill:inherit}
+${on("svg")}:where([fill=none]){fill:none}
+${on("svg")}:where([fill=currentColor]){fill:currentColor}
+${on("svg")}:where([stroke=currentColor]){stroke:currentColor}`
+}
+
+const CSS = `${guard("cwms")}
 .cwms{${LIGHT}}
 .cwms[data-theme=dark]{${DARK}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cwms[data-theme=auto]{${DARK}}}
@@ -407,43 +425,44 @@ const CSS = `
 .cwms *{box-sizing:border-box}
 .cwms p{margin:0;max-width:none}
 :where(.cwms) button{appearance:none;font:inherit;border:0;margin:0;-webkit-tap-highlight-color:transparent}
-.cwms-plate{display:grid;grid-template-columns:minmax(0,1fr);padding:28px 28px 8px;border-radius:var(--_pr);
+/* from 400px down to 320 the sides close up, so a whole address still fits beside Send */
+.cwms-plate{display:grid;grid-template-columns:minmax(0,1fr);padding:28px clamp(10px,calc(10px + (100% - 320px) * .225),28px) 8px;border-radius:var(--_pr);
   background:radial-gradient(120% 55% at 50% 0%,var(--_glow),transparent 70%),linear-gradient(var(--_plate),color-mix(in oklab,var(--_plate),var(--_plate2)));
   box-shadow:inset 0 1px 0 var(--_rim),var(--_plsh)}
 /* the card lives in a window that ends at the slot's top edge, so it disappears into the slot */
 .cwms-clip{position:relative;overflow:hidden;padding:28px 16px 0;margin:-28px -16px 0;perspective:700px}
-.cwms-card{position:relative;overflow:hidden;margin:0 22px;padding:20px 20px 18px;border-radius:var(--_r2);transform-origin:50% 100%;will-change:transform;user-select:none;-webkit-user-select:none;
+.cwms-card{position:relative;overflow:hidden;margin:0 clamp(8px,calc(8px + (100% - 300px) * .3182),22px);padding:clamp(16px,calc(16px + (100% - 300px) * .0909),20px) clamp(12px,calc(12px + (100% - 300px) * .1819),20px) clamp(14px,calc(14px + (100% - 300px) * .0909),18px);border-radius:var(--_r2);transform-origin:50% 100%;will-change:transform;user-select:none;-webkit-user-select:none;
   background:linear-gradient(180deg,var(--_card),color-mix(in oklab,var(--_card),var(--_cardlow) 85%));
   box-shadow:inset 0 1px 0 rgb(255 255 255 / .9),0 0 0 1px var(--_cardedge),0 1px 1px rgb(0 0 0 / calc(.1 * var(--_k))),0 -1px 12px -6px rgb(0 0 0 / calc(.12 * var(--_k))),0 8px 14px -10px rgb(0 0 0 / calc(.25 * var(--_k)))}
-.cwms-card[data-drag]{cursor:grab;touch-action:none}
+.cwms-card[data-drag]{cursor:grab;touch-action:pan-y}
 .cwms[data-grab] .cwms-card{cursor:grabbing}
 /* the part already in the slot goes into shadow */
-.cwms-shade{position:absolute;left:0;right:0;height:26px;pointer-events:none;opacity:0;background:linear-gradient(rgb(0 0 0 / 0),rgb(0 0 0 / .32))}
+.cwms-shade{position:absolute;left:0;right:0;top:0;height:26px;pointer-events:none;opacity:0;background:linear-gradient(rgb(0 0 0 / 0),rgb(0 0 0 / .32))}
 .cwms .cwms-kick{font-size:13px;line-height:18px;color:var(--_text)}
 .cwms .cwms-h{margin:4px 0 16px;font-size:18px;font-weight:400;line-height:24px;letter-spacing:-.01em;color:var(--_heading);text-wrap:balance;overflow-wrap:anywhere}
 .cwms-form{margin:0}
-.cwms-row{display:flex;align-items:center;gap:8px;padding:4px;border-radius:calc(var(--_rc) + 4px);cursor:auto;background:var(--_field);
+.cwms-row{display:flex;align-items:center;gap:clamp(4px,calc(4px + (100% - 250px) * .2),8px);padding:4px;border-radius:calc(var(--_rc) + 4px);cursor:auto;background:var(--_field);
   box-shadow:inset 0 1px 2px rgb(0 0 0 / .16),inset 0 0 0 1px var(--_ffe),0 1px 0 rgb(255 255 255 / .9);transition:box-shadow ${T(0.24)} cubic-bezier(.25,.46,.45,.94)}
 @media (hover:hover) and (pointer:fine){.cwms-row:hover{--_ffe:rgb(0 0 0 / .12)}}
 .cwms-row:focus-within{--_ffe:rgb(23 23 26 / .3)}
 .cwms-row:has([aria-invalid=true]){--_ffe:color-mix(in oklab,var(--_wrong) 80%,transparent)}
 /* the field: paper on its hairline; pointing darkens the hairline a touch, typing in it darkens it more */
-.cwms-in{flex:1;display:block;min-width:0;width:0;height:38px;margin:0;padding:0 8px;appearance:none;border:0;border-radius:var(--_rc);outline:none;
+.cwms-in{flex:1;display:block;min-width:0;width:0;height:38px;margin:0;padding:0 clamp(5px,calc(5px + (100% - 250px) * .15),8px);appearance:none;border:0;border-radius:var(--_rc);outline:none;
   font:inherit;font-size:14px;line-height:20px;color:var(--_fieldText);background-color:transparent;caret-color:var(--_fieldText);user-select:text;-webkit-user-select:text;
   box-shadow:none}
 .cwms-in::placeholder{color:var(--_placeholder);opacity:1}
 .cwms-in:-webkit-autofill{-webkit-text-fill-color:var(--_fieldText);box-shadow:inset 0 0 0 60px var(--_field)}
 /* Send: the one ink key; it gives a little under the press */
-.cwms-key{position:relative;flex:none;display:grid;place-items:center;height:38px;padding:0 16px;border-radius:var(--_rc);
+.cwms .cwms-key{position:relative;flex:none;display:grid;place-items:center;height:38px;padding:0 clamp(10px,calc(10px + (100% - 250px) * .3),16px);border-radius:var(--_rc);
   font-size:14px;font-weight:500;line-height:1;letter-spacing:-.005em;color:var(--_key-ink);cursor:pointer;white-space:nowrap;
   background:linear-gradient(color-mix(in oklab,var(--_key),#FFF 7%),color-mix(in oklab,var(--_key),#000 8%));
   box-shadow:inset 0 1px 0 rgb(255 255 255 / .14),0 0 0 1px rgb(0 0 0 / .7),0 1px 1px rgb(0 0 0 / .3),0 2px 3px rgb(0 0 0 / .25);outline:2px solid transparent;outline-offset:2px;
   transition:filter ${T(0.32)} cubic-bezier(.25,.46,.45,.94),box-shadow ${T(0.32)} cubic-bezier(.25,.46,.45,.94),scale ${T(0.16)} ${OUT},outline-color ${T(0.12)} ease}
-@media (hover:hover) and (pointer:fine){.cwms-key:hover{filter:brightness(1.18);transition-duration:${T(0.14)},${T(0.14)},${T(0.16)},${T(0.12)}}}
-.cwms-key:active{scale:.97}
+@media (hover:hover) and (pointer:fine){.cwms .cwms-key:hover{filter:brightness(1.18);transition-duration:${T(0.14)},${T(0.14)},${T(0.16)},${T(0.12)}}}
+.cwms .cwms-key:active{scale:.97}
 .cwms[data-fill=paper] .cwms-key{--_ffe:var(--_edge);color:var(--_ink);background:var(--_field);box-shadow:inset 0 1px 0 var(--_litc),0 0 0 1px var(--_ffe),var(--_lift)}
 @media (hover:hover) and (pointer:fine){.cwms[data-fill=paper] .cwms-key:hover{--_ffe:color-mix(in oklab,var(--_ink) 17%,transparent);filter:none}}
-.cwms-key:focus-visible{outline-color:var(--_cardink)}
+.cwms .cwms-key:focus-visible{outline-color:var(--_cardink)}
 :root[data-cw-hand] .cwms :is(.cwms-key,.cwms-again):focus-visible{outline-color:transparent}
 .cwms-thanks{position:absolute;inset:28px 16px 0;display:grid;place-content:center;gap:6px;padding:0 24px;text-align:center;pointer-events:none;opacity:0;transform:translateY(6px);
   transition:opacity ${T(0.3)} ${OUT},transform ${T(0.3)} ${OUT}}
@@ -492,19 +511,20 @@ const CSS = `
 .cwms .cwms-note[data-kind=added]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cwms .cwms-note:is([data-kind=empty],[data-kind=invalid],[data-kind=failed]){font-weight:500;color:var(--_danger)}
 .cwms-note[data-out]{opacity:0;transition-duration:${T(0.1)}}
-.cwms-again{flex:none;margin:0 0 0 auto;padding:0;background:none;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:500;line-height:18px;color:var(--_ink);
+.cwms-again{position:relative;flex:none;margin:0 0 0 auto;padding:0;background:none;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:500;line-height:18px;color:var(--_ink);
   text-decoration:none;border-radius:2px;
   background:linear-gradient(currentColor 0 0) no-repeat 100% 100% / 0 1px;
   outline:2px solid transparent;outline-offset:2px;transition:background-size ${T(0.36)} ${OUT},outline-color ${T(0.12)} ease,scale ${T(0.16)} ${OUT};animation:cwms-rise ${T(0.3)} ${OUT} both}
 @media (hover:hover) and (pointer:fine){.cwms-again:hover{background-position:0 100%;background-size:100% 1px}}
 .cwms-again:active{scale:.97}
+.cwms-again[data-gone]{opacity:0;pointer-events:none;animation:none;transition:opacity ${T(0.15)} ${OUT}}
 .cwms-again:focus-visible{outline-color:var(--_focus)}
 @keyframes cwms-rise{from{opacity:0;transform:translateY(3px)}}
 .cwms-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cwms:not([data-live]) *{transition:none!important;animation:none!important}
 .cwms[data-corners=squircle] :is(.cwms-plate,.cwms-card,.cwms-row,.cwms-key,.cwms-frame,.cwms-mouth,.cwms-flap){corner-shape:squircle}
-@media (pointer:coarse){.cwms-in,.cwms-key{height:44px}.cwms-in{font-size:16px}}
-@media (forced-colors:active){.cwms-plate,.cwms-card,.cwms-in,.cwms-key{border:1px solid CanvasText}}
+@media (pointer:coarse){.cwms-in,.cwms .cwms-key{height:44px}.cwms-in{font-size:16px}.cwms-again::after{content:"";position:absolute;inset:-13px -8px}}
+@media (forced-colors:active){.cwms-plate,.cwms-card,.cwms-in,.cwms .cwms-key{border:1px solid CanvasText}}
 @media (prefers-reduced-motion:reduce){.cwms-lamp[data-lamp=wait]{animation:none;background:var(--_lamp)}.cwms-thanks{transform:none}.cwms :is(.cwms-key,.cwms-again):active{scale:1}.cwms-again{animation:none}}
 `
 
@@ -560,7 +580,7 @@ export function MailSlot({
   const [shown, setShown] = useState(status)
   const [fading, setFading] = useState(false)
   const [thanks, setThanks] = useState(false)
-  const [showAgain, setShowAgain] = useState(false)
+  const [showAgain, setShowAgain] = useState<boolean | "gone">(false)
   const [bad, setBad] = useState(false)
   const [grab, setGrab] = useState(false)
   const engine = useRef<{ submit: () => void; again: () => void } | null>(null)
@@ -583,7 +603,7 @@ export function MailSlot({
     return () => clearTimeout(t)
   }, [status])
 
-  // Narrower than 320px, it keeps its layout and scales down as a whole.
+  // Narrower than 288px, it keeps its layout and scales down as a whole.
   useIsoLayoutEffect(() => {
     const o = root.current
     const i = scaler.current
@@ -622,6 +642,9 @@ export function MailSlot({
     let ty = 0
     let yk = 220
     let yc = 26
+    // where a hand has pulled it sideways, and tilted it
+    let tx = 0
+    let tr = 0
     let H = cardEl.offsetHeight
     let dragging = false
     let busy = false
@@ -649,7 +672,7 @@ export function MailSlot({
     const render = () => {
       const prog = clamp(y.x / H, 0, 1)
       cardEl.style.transform = `translate3d(${x.x.toFixed(2)}px,${y.x.toFixed(2)}px,0) rotate(${rz.x.toFixed(3)}deg) rotateX(${(-11 * prog).toFixed(2)}deg)`
-      shadeEl.style.top = `${H - y.x - 26}px`
+      shadeEl.style.transform = `translate3d(0,${(H - y.x - 26).toFixed(2)}px,0)`
       shadeEl.style.opacity = String(clamp(y.x / 8, 0, 1))
       const a = Math.max(0, fl.x)
       flapEl.style.transform = `rotateX(${(-a).toFixed(2)}deg)`
@@ -660,11 +683,9 @@ export function MailSlot({
       const dt = Math.min((t - last) / 1000, 0.032) * rate()
       last = t
       let rest = true
-      if (!dragging) {
-        rest = step(y, ty, yk, yc, dt) && rest
-        rest = step(x, 0, 260, 30, dt) && rest
-        rest = step(rz, 0, 260, 30, dt) && rest
-      }
+      if (!dragging) rest = step(y, ty, yk, yc, dt) && rest
+      rest = step(x, tx, dragging ? 900 : 260, dragging ? 60 : 30, dt) && rest
+      rest = step(rz, tr, dragging ? 900 : 260, dragging ? 60 : 30, dt) && rest
       // The flap is pushed by the card's edge, rides on its face, and snaps shut once the top edge is through.
       const inSlot = y.x > 0 && y.x < H + 4
       rest = step(fl, inSlot ? Math.min(72, y.x * 3.2) : 0, inSlot ? 900 : 1700, inSlot ? 40 : 15, dt) && rest
@@ -735,14 +756,12 @@ export function MailSlot({
             if (viaKeys) later(() => again.current?.focus({ preventScroll: true }), 500)
           } else {
             setStatus({ kind: "failed", text })
+            field.readOnly = false
+            busy = false
             drive(0, 300, 14)
             sfx.pop(opts().sound)
             buzz(opts().haptics, [8, 30, 8])
-            later(() => {
-              field.readOnly = false
-              busy = false
-              refocus()
-            }, 700)
+            later(refocus, 700)
           }
         },
         Math.max(0, 1300 / rate() - (performance.now() - postedAt)) * rate(),
@@ -772,16 +791,15 @@ export function MailSlot({
       }
     }
     const fresh = () => {
-      setShowAgain(false)
+      setShowAgain("gone")
+      later(() => setShowAgain((now) => now === "gone" ? false : now), 180)
+      busy = false
       setThanks(false)
       field.value = ""
       field.readOnly = false
       setStatus({ kind: "idle" })
       drive(0, 120, 20)
-      later(() => {
-        busy = false
-        field.focus({ preventScroll: true })
-      }, 700)
+      later(() => !busy && field.focus({ preventScroll: true }), 700)
     }
     engine.current = { submit, again: fresh }
 
@@ -797,13 +815,14 @@ export function MailSlot({
     root.current?.addEventListener("keydown", onKeyDown, true)
 
     // Drag to post.
-    let grip: { sx: number; sy: number; y0: number; ly: number; lt: number; vy: number } | null = null
+    let grip: { sx: number; sy: number; y0: number; ly: number; lt: number; vy: number; ours: boolean } | null = null
     const onDown = (e: PointerEvent) => {
       viaKeys = false
       if (!opts().drag || busy || e.button > 0) return
       if ((e.target as HTMLElement).closest("input, button, a")) return
       audio(opts().sound)
-      grip = { sx: e.clientX, sy: e.clientY, y0: y.x, ly: y.x, lt: performance.now(), vy: 0 }
+      // taken wherever it is, also on its way back
+      grip = { sx: e.clientX, sy: e.clientY, y0: y.x < 0 ? y.x / 0.22 : y.x / 0.92, ly: y.x, lt: performance.now(), vy: 0, ours: y.x > 2 }
       dragging = true
       try {
         cardEl.setPointerCapture(e.pointerId)
@@ -828,23 +847,39 @@ export function MailSlot({
       grip.lt = now
       y.x = ny
       y.v = grip.vy
-      x.x = clamp(dx * 0.12, -6, 6)
-      rz.x = clamp(dx * 0.025, -2.5, 2.5)
+      tx = clamp(dx * 0.12, -6, 6)
+      tr = clamp(dx * 0.025, -2.5, 2.5)
+      if (still()) render()
     }
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
       if (!dragging) return
       dragging = false
       setGrab(false)
+      // held still before letting go, it has no speed left
+      if (grip && performance.now() - grip.lt > 80) grip.vy = y.v = 0
       const fast = !!grip && grip.vy > 650
       grip = null
+      tx = tr = 0
+      const at = y.x
       drive(0, 320, 18) // springs back unless the post goes through
-      if (y.x > H * 0.38 || (fast && y.x > 12)) void submit()
-      kick()
+      if (e.type === "pointerup" && (at > H * 0.38 || (fast && at > 12))) void submit()
+    }
+    // A finger going down takes the card; going up, it scrolls the page as it would anywhere else.
+    const onTouch = (e: TouchEvent) => {
+      if (!grip) return
+      if (!grip.ours) {
+        const dx = Math.abs(e.touches[0].clientX - grip.sx)
+        const dy = e.touches[0].clientY - grip.sy
+        if (dy <= 0 && -dy >= dx) return
+        grip.ours = true
+      }
+      if (e.cancelable) e.preventDefault()
     }
     cardEl.addEventListener("pointerdown", onDown)
     cardEl.addEventListener("pointermove", onMove)
     cardEl.addEventListener("pointerup", onUp)
     cardEl.addEventListener("pointercancel", onUp)
+    cardEl.addEventListener("touchmove", onTouch, { passive: false })
     render()
 
     return () => {
@@ -859,6 +894,7 @@ export function MailSlot({
       cardEl.removeEventListener("pointermove", onMove)
       cardEl.removeEventListener("pointerup", onUp)
       cardEl.removeEventListener("pointercancel", onUp)
+      cardEl.removeEventListener("touchmove", onTouch)
       engine.current = null
     }
   }, [])
@@ -973,7 +1009,7 @@ export function MailSlot({
               {line}
             </span>
             {showAgain ? (
-              <button ref={again} type="button" className={`${k}-again`} onClick={() => engine.current?.again()}>
+              <button ref={again} type="button" className={`${k}-again`} data-gone={showAgain === "gone" || undefined} onClick={() => engine.current?.again()}>
                 {m.again}
               </button>
             ) : null}

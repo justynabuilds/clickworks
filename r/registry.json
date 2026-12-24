@@ -232,7 +232,7 @@
       "name": "copier",
       "type": "registry:component",
       "title": "Copier",
-      "description": "A copy button that's a small photocopier. Feed the slip in, take the copy from the tray, and it's on your clipboard.",
+      "description": "A copy button that’s a small photocopier. Feed the slip in, take the copy from the tray, and it’s on your clipboard.",
       "meta": {
         "tier": "free",
         "role": "Copy button",
@@ -389,7 +389,7 @@
       "name": "cookie-note",
       "type": "registry:component",
       "title": "Cookie Note",
-      "description": "A cookie banner on a sheet of paper. Answer it, and the note crumples into a ball and rolls off the page.",
+      "description": "A cookie banner on a sheet of paper. Answer it, and the note is squeezed into a ball and rolls off the page.",
       "meta": {
         "tier": "free",
         "role": "Cookie banner",
@@ -406,7 +406,8 @@
           "preferences",
           "cookie settings",
           "paper",
-          "crumple"
+          "crumple",
+          "ball"
         ],
         "docs": "https://clickworks.dev/works/cookie-note"
       },

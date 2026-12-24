@@ -1,6 +1,6 @@
 # Opening Hours
 
-For a shop, a café, a clinic or a studio. In big type it says open until 18:00, or closed until Wednesday, in your own time zone. Under it your week stands as a steel comb, like the one in a music box: long lines where you’re open, short ones where you’re closed. Drag or flick it to ask about any other time and each open quarter of an hour is plucked as it passes. The days below show the whole week at once. Turn the sound on and the open hours play. Split days, late nights and holidays are all handled.
+For a shop, a café, a clinic or a studio. In big type it says open until 18:00, or closed until 7:30, in your own time zone. While you’re open the card is light, and closing time comes in from the right as ink through the day. At closing the ink has filled the card, and the morning starts to come in. Take hold of the edge to look at any other time, or press a day. Your week is written out underneath. Split days, late nights and holidays are all handled.
 
 ![What it looks like](preview.webp)
 

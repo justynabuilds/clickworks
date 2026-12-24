@@ -1,6 +1,6 @@
 # Contact Form
 
-For anyone who wants to be written to. The form is a letter standing in a plain envelope, and it grows as the message does. Send it and the letter slides in, the flap closes and the envelope turns round to show who it’s for. The stamp, with the date and time, lands only once your server has the message. If it didn’t go, the envelope opens and the letter comes back with every word still in it. It also catches common slips in an email address, like gmial.com.
+For anyone who wants to be written to. The form is a letter standing in a plain envelope, already addressed, and it rises as the message grows. Send it and the letter folds down in three and slips in, and the flap shuts behind it. The stamp lands only once your server has the message: a drop of ink that spreads into its perforated shape, with the date and time in it. If it didn’t go, the letter comes back out and unfolds with every word still on it. It also catches common slips in an email address, like gmial.com.
 
 ![What it looks like](preview.webp)
 

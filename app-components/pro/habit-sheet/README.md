@@ -1,6 +1,6 @@
 # Habit Sheet
 
-One habit on a punch card: five weeks of printed day circles, the month on top and one corner cut off. Press today when it's done and it's punched out. The paper circle with its date pops off the card and falls away, and the hole shows the tray behind it. Days you did are holes, days you missed keep their number, so the month reads at a glance. Press a day you forgot and it's punched too; press a hole and the circle flies back in.
+One habit, five weeks of days. Press today when it’s done: the disc gives under the finger, then drops through the card and leaves a hole. Days in a row flow into each other, so a streak is one long string of holes you can still count, and it leans over to a day you come near. The run stands big at the top with the longest one beside it. A day you forgot can be punched later, and a hole can be put back.
 
 ![What it looks like](preview.webp)
 

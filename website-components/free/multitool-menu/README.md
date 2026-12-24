@@ -1,6 +1,6 @@
 # Multitool Menu
 
-For the header of a portfolio, a studio or a small shop. At rest it's one dark key with a small domed rivet. Press it and the links slide out from under the key, swing down around the rivet as slim blades with round ends, and settle with a small click. The one you point at slides out a little further. Pick it and the fan folds back into the key. On a phone, or where there's no room for a fan, the same links drop down as a plain list.
+For the header of a portfolio, a studio or a small shop. At rest it’s one dark key with a small domed rivet. Press it and the links slide out from under the key, swing down around the rivet as slim blades with round ends, and settle with a small click. The one you point at slides out a little further and the other names go quiet. Pick it and the fan folds back into the key. On a phone, or where there’s no room for a fan, the same links drop down as a plain list.
 
 ![What it looks like](preview.webp)
 

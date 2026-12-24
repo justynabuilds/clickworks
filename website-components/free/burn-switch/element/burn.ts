@@ -88,23 +88,61 @@ export function spawn(bits: Bit[], pts: [number, number][], count: number, w: nu
     bits.push({ x: p[0], y: p[1], vx: (Math.random() - 0.5) * 36, vy: -24 - Math.random() * 60, r: spark ? 0.8 + Math.random() * 1.1 : 1.4 + Math.random() * 3.6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 7, sq: 0.4 + Math.random() * 0.6, life: 0, max: spark ? 0.45 + Math.random() * 0.55 : 1 + Math.random() * 1.2, spark })
   }
 }
+// The glow of a spark and of a hot flake, drawn once and used again: a fresh blur for every one of them drops frames.
+const SPARKS = [0.95, 1.2, 1.45, 1.75]
+const glows = new Map<number, { half: number; pic: HTMLCanvasElement }[]>()
+function sparkGlow(r: number, dpr: number) {
+  let set = glows.get(dpr)
+  if (!set) {
+    set = SPARKS.map((radius) => {
+      const half = radius + 12 / dpr, pic = document.createElement("canvas")
+      pic.width = pic.height = Math.ceil(half * 2 * dpr)
+      const g = pic.getContext("2d")!
+      // only the glow: the spark itself is drawn off to the side
+      g.scale(pic.width / (half * 2), pic.width / (half * 2))
+      g.shadowColor = "#FF7A1A"; g.shadowBlur = 7; g.shadowOffsetX = pic.width * 2; g.arc(half - half * 4, half, radius, 0, 7); g.fill()
+      return { half, pic }
+    })
+    glows.set(dpr, set)
+  }
+  const i = SPARKS.reduce((best, radius, n) => (Math.abs(radius - r) < Math.abs(SPARKS[best] - r) ? n : best), 0)
+  return { ...set[i], size: r / SPARKS[i] }
+}
+let heatPic: HTMLCanvasElement | null = null
+function heatGlow() {
+  if (heatPic) return heatPic
+  heatPic = document.createElement("canvas"); heatPic.width = heatPic.height = 64
+  const g = heatPic.getContext("2d")!, fade = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+  for (let i = 0; i <= 12; i++) fade.addColorStop(i / 12, `rgb(255 110 30 / ${(Math.exp(-((i / 4) ** 2) / 2) * (1 - (i / 12) ** 6)).toFixed(3)})`)
+  g.fillStyle = fade; g.fillRect(0, 0, 64, 64)
+  return heatPic
+}
 export function drawBits(cx: CanvasRenderingContext2D, bits: Bit[], dt: number): Bit[] {
   const left = bits.filter((q) => (q.life += dt) < q.max)
+  const at = cx.getTransform(), dpr = Math.hypot(at.a, at.b) || 1
   for (const q of left) {
     q.vy -= 16 * dt; q.vx += Math.sin((q.life + q.rot) * 5) * 14 * dt
     q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt
     const f = 1 - q.life / q.max
     cx.save(); cx.translate(q.x, q.y); cx.rotate(q.rot)
     if (q.spark) {
-      cx.globalCompositeOperation = "lighter"; cx.globalAlpha = f; cx.fillStyle = "#FFC277"; cx.shadowColor = "#FF7A1A"; cx.shadowBlur = 7
-      cx.beginPath(); cx.arc(0, 0, q.r, 0, 7); cx.fill()
+      cx.globalCompositeOperation = "lighter"; cx.globalAlpha = f
+      const { half, pic, size } = sparkGlow(q.r, dpr)
+      cx.drawImage(pic, -half * size, -half * size, half * 2 * size, half * 2 * size)
+      cx.fillStyle = "#FFC277"; cx.beginPath(); cx.arc(0, 0, q.r, 0, 7); cx.fill()
     } else {
       // a flake of ash tumbling: it flips as it turns, and cools from glowing orange to grey
-      cx.scale(1, Math.max(0.15, Math.abs(Math.sin(q.rot * 1.3)) * q.sq + 0.1))
+      const flat = Math.max(0.15, Math.abs(Math.sin(q.rot * 1.3)) * q.sq + 0.1)
+      cx.scale(1, flat)
       const heat = Math.max(0, 1 - q.life / 0.45)
-      cx.globalAlpha = f * (0.55 + 0.35 * (1 - heat))
+      const solid = f * (0.55 + 0.35 * (1 - heat))
+      if (heat > 0.05) {
+        const soft = (3 * heat) / dpr, rx = q.r / 2, ry = (q.r * 0.62) / 2, sx = Math.hypot(rx, soft), sy = Math.hypot(ry, soft / flat)
+        cx.globalAlpha = solid * 0.8 * Math.min(1, (2 * rx * ry) / (sx * sy))
+        cx.drawImage(heatGlow(), -3 * sx, -3 * sy, 6 * sx, 6 * sy)
+      }
+      cx.globalAlpha = solid
       cx.fillStyle = `rgb(${Math.round(58 + 197 * heat)} ${Math.round(52 + 70 * heat)} ${Math.round(48 - 20 * heat)})`
-      if (heat > 0.05) { cx.shadowColor = "rgb(255 110 30 / .8)"; cx.shadowBlur = 6 * heat }
       cx.beginPath(); cx.ellipse(0, 0, q.r, q.r * 0.62, 0.4, 0, 7); cx.fill()
     }
     cx.restore()

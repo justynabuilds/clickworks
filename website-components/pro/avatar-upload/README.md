@@ -1,6 +1,6 @@
 # Profile Photo
 
-For an account page or a reader's profile. The circle shows the person's initials until there's a photo. Drop, paste or choose one and the same sheet opens a round window to frame it in: drag it, zoom with the wheel, two fingers or the slider, and turn it. Save hands your own function a clean square at the size you set, and waits for it. Then seven thin blades close over the initials and open again on the photo. Removing it plays the same the other way, with a few seconds to undo.
+The whole card is an iris, like the one in a camera. Its opening shows your initials until there’s a photo. Choose one, drop it or paste it: the blades close, and open wider on your photo. Move it with your finger, zoom with two of them, the wheel or the slider, where ink fills the channel up to your finger. Save, and the blades shut and open on you. You get a square image back, ready to upload. Removing has an Undo, and every kind of wrong file gets a plain line.
 
 ![What it looks like](preview.webp)
 

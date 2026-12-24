@@ -204,12 +204,30 @@ const DARK = `
   --_hov:color-mix(in oklab,var(--_ink) 7%,var(--_surface));
   ${parts("d")};`
 
+/** Keeps a site's own rules for plain tags (button, form, h2, svg) out. Weaker than any class, so yours still win. */
+const guard = (c: string) => {
+  const on = (tags: string) => `:where(.${c}) :is(${tags}):not(x y z)`
+  return `
+:is(section,article,figure,form,nav,div):where(.${c}):not(x y z){margin:0;padding:0}
+${on("button,input,textarea,select")}{width:auto;min-width:0;min-height:0;margin:0;letter-spacing:normal;text-transform:none;text-shadow:none;box-shadow:none}
+${on("section,article,figure,blockquote,form,nav,header,footer,p,ul,ol,li,label")}{margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-family:inherit;font-size:inherit;font-weight:inherit;font-style:inherit;line-height:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("ul,ol,li")}{list-style:none}
+${on("h1,h2,h3,h4")}{margin:0;padding:0;border:0;color:inherit;font-family:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("a,span,b,i,em,small")}{letter-spacing:inherit;text-transform:inherit}
+${on("label")}{display:inline}
+${on("svg")}{stroke:inherit}
+${on("svg")}:where(:not([fill])){fill:inherit}
+${on("svg")}:where([fill=none]){fill:none}
+${on("svg")}:where([fill=currentColor]){fill:currentColor}
+${on("svg")}:where([stroke=currentColor]){stroke:currentColor}`
+}
+
 // Geometry, for side=left (side=right mirrors it): the eyepiece is 48px tall, the outer collar 44, the inner
 // collar 40 and the tube 36, each centred on the one before, and each collar shows a 5px satin lip.
 // --_tube-out and --_collar-out run 0 to 1 and are written per frame by the springs. 100% in the tube's left
 // is the resting width, so the open length needs no measuring: the tube pulls out by whatever is left of
 // --_length after the collars' travel.
-const CSS = `
+const CSS = `${guard("cwtl")}
 .cwtl{
   --_surface:var(--cwl-surface,var(--cw-surface,#FFFFFF));
   --_sunk:var(--cwl-sunk,var(--cw-sunk,#E9EBEF));
@@ -231,7 +249,7 @@ const CSS = `
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cwtl[data-theme=auto]{${DARK}}}
 :root[data-theme=dark] .cwtl[data-theme=auto]{${DARK}}
 .cwtl{--_fr:color-mix(in oklab,var(--_focus) 28%,transparent);
-  --_tube-out:0;--_collar-out:0;--l1:5px;--l2:5px;--_travel:15px;--_tuck:12px;--_joint-x:-2px;--_eye-w:56px;
+  --_tube-out:0;--_collar-out:0;--_give:0px;--l1:5px;--l2:5px;--_travel:15px;--_tuck:12px;--_joint-x:-2px;--_eye-w:56px;
   --_row-radius:clamp(0px,calc(var(--_radius) - var(--_pad)),16px);
   --_pill:var(--cw-control-radius,999px);--_key-radius:min(6px,var(--_pill));
   --t2:color-mix(in oklab,var(--_ink) 62%,var(--_surface));--t3:color-mix(in oklab,var(--_ink) 50%,var(--_surface));
@@ -246,17 +264,17 @@ const CSS = `
 .cwtl *{box-sizing:border-box}
 .cwtl:not([data-ready]) *{transition:none!important}
 /* Every tube is a cylinder lit from above: a soft top edge, a bright band, then a falloff underneath. */
-.cwtl-tube,.cwtl-col,.cwtl-c2,.cwtl-eye{--_s:var(--_sheen);
+.cwtl-tube,.cwtl-col,.cwtl-c2,.cwtl .cwtl-eye{--_s:var(--_sheen);
   background:linear-gradient(180deg,color-mix(in oklab,var(--_face),var(--_shade) calc(5% * var(--_s))) 0%,color-mix(in oklab,var(--_face),#fff calc(var(--_glow) * var(--_s))) 17%,color-mix(in oklab,var(--_face),var(--_shade) calc(1% * var(--_s))) 38%,color-mix(in oklab,var(--_face),var(--_shade) calc(5% * var(--_s))) 72%,color-mix(in oklab,var(--_face),var(--_shade) calc(10% * var(--_s))) 100%);
   box-shadow:var(--_cyl-shadow);transition:filter ${T(0.32)} ${HOVER}}
 /* Satin rings: the lip at the mouth of every tube a smaller one slides out of. */
-.cwtl-col::before,.cwtl-c2::before,.cwtl-eye::before{content:"";position:absolute;top:0;bottom:0;left:0;width:5px;pointer-events:none;
+.cwtl-col::before,.cwtl-c2::before,.cwtl .cwtl-eye::before{content:"";position:absolute;top:0;bottom:0;left:0;width:5px;pointer-events:none;
   background:linear-gradient(180deg,var(--_ring) 0%,color-mix(in oklab,var(--_ring) 22%,var(--_lift)) 20%,color-mix(in oklab,var(--_ring) 62%,var(--_lift)) 48%,color-mix(in oklab,var(--_ring) 94%,var(--_shade)) 78%,color-mix(in oklab,var(--_ring) 84%,var(--_shade)) 100%);
   box-shadow:inset 1px 0 0 var(--_rim),inset -.5px 0 0 rgb(var(--_shadow) / calc(.16 * var(--_k))),inset 0 1px 0 var(--_rim)}
 .cwtl[data-side=right] :is(.cwtl-col,.cwtl-c2,.cwtl-eye)::before{left:auto;right:0;box-shadow:inset -1px 0 0 var(--_rim),inset .5px 0 0 rgb(var(--_shadow) / calc(.16 * var(--_k))),inset 0 1px 0 var(--_rim)}
 .cwtl-tube{position:absolute;z-index:1;top:6px;height:36px;--_face:var(--_tube);border-radius:min(var(--_pill),18px);
-  left:calc(-1 * (var(--_tube-out) * max(0px,var(--_length) - 2 * var(--_travel) - 100%) + 2 * var(--_collar-out) * var(--_travel)));right:calc(var(--_eye-w) + var(--l1) + var(--l2) + 2 * var(--_collar-out) * var(--_travel) - var(--_tuck))}
-.cwtl[data-side=right] .cwtl-tube{left:calc(var(--_eye-w) + var(--l1) + var(--l2) + 2 * var(--_collar-out) * var(--_travel) - var(--_tuck));right:calc(-1 * (var(--_tube-out) * max(0px,var(--_length) - 2 * var(--_travel) - 100%) + 2 * var(--_collar-out) * var(--_travel)))}
+  left:calc(-1 * (var(--_tube-out) * max(0px,var(--_length) - 2 * var(--_travel) - 100%) + 2 * var(--_collar-out) * var(--_travel) + var(--_give)));right:calc(var(--_eye-w) + var(--l1) + var(--l2) + 2 * var(--_collar-out) * var(--_travel) - var(--_tuck))}
+.cwtl[data-side=right] .cwtl-tube{left:calc(var(--_eye-w) + var(--l1) + var(--l2) + 2 * var(--_collar-out) * var(--_travel) - var(--_tuck));right:calc(-1 * (var(--_tube-out) * max(0px,var(--_length) - 2 * var(--_travel) - 100%) + 2 * var(--_collar-out) * var(--_travel) + var(--_give)))}
 .cwtl-well{position:absolute;inset:0 var(--_tuck) 0 0;display:flex;align-items:center;border-radius:inherit;background-color:var(--_well)}
 .cwtl[data-side=right] .cwtl-well{inset:0 0 0 var(--_tuck)}
 .cwtl-col{position:absolute;z-index:3;top:2px;height:44px;--_face:var(--_collar);right:calc(var(--_eye-w) - var(--_tuck));width:calc(var(--_tuck) + var(--l1) + var(--_collar-out) * var(--_travel));
@@ -267,30 +285,33 @@ const CSS = `
 .cwtl[data-side=right] .cwtl-c2{right:auto;left:calc(var(--_eye-w) + var(--l1) + var(--_collar-out) * var(--_travel) - var(--_tuck));border-radius:min(var(--_pill),20px) 2.5px 2.5px min(var(--_pill),20px)}
 .cwtl-col::before{border-radius:3.5px 0 0 3.5px}
 .cwtl-c2::before{border-radius:2.5px 0 0 2.5px}
-.cwtl-eye::before{border-radius:5px 0 0 5px}
+.cwtl .cwtl-eye::before{border-radius:5px 0 0 5px}
 .cwtl[data-side=right] .cwtl-col::before{border-radius:0 3.5px 3.5px 0}
 .cwtl[data-side=right] .cwtl-c2::before{border-radius:0 2.5px 2.5px 0}
 .cwtl[data-side=right] .cwtl-eye::before{border-radius:0 5px 5px 0}
 .cwtl-peek{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:36px;min-width:0;padding:0 10px 0 18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cwtl[data-side=right] .cwtl-peek{padding:0 18px 0 10px}
+/* a finger has 48px to hit; the tube keeps its height */
+@media (pointer:coarse){.cwtl[data-phase=closed] .cwtl-peek::after{content:"";position:absolute;inset:-6px 0}}
 .cwtl:not([data-phase=closed]) .cwtl-peek{pointer-events:none}
 .cwtl-lip{flex:none;width:calc(var(--l1) + var(--l2))}
 .cwtl .cwtl-lab{flex:1;min-width:0;max-width:none;margin:0;color:var(--_label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cwtl .cwtl-kc{flex:none;display:grid;place-items:center;min-width:20px;height:18px;margin:0;padding:0 5px;border-radius:var(--_key-radius);
   font:inherit;font-size:11px;font-weight:400;line-height:18px;letter-spacing:0;color:var(--_keycapText);--_face:var(--_keycap);
   background:linear-gradient(180deg,color-mix(in oklab,var(--_face),var(--_shade) 5%),color-mix(in oklab,var(--_face),var(--_shade) 1.5%));box-shadow:var(--_key-shadow)}
-.cwtl-lab,.cwtl-kc{transition:opacity ${T(0.1)} ${OUT}}
+.cwtl-lab,.cwtl-kc{translate:calc(-1 * var(--_give)) 0;transition:opacity ${T(0.1)} ${OUT}}
+.cwtl[data-side=right] :is(.cwtl-lab,.cwtl-kc){translate:var(--_give) 0}
 .cwtl:not([data-phase=closed]) :is(.cwtl-lab,.cwtl-kc){opacity:0}
 .cwtl[data-phase=closed] :is(.cwtl-lab,.cwtl-kc){transition-duration:${T(0.18)}}
-.cwtl-eye{position:relative;z-index:4;flex:none;appearance:none;border:0;margin:0;padding:0 15px;display:grid;place-items:center end;width:var(--_eye-w);height:48px;
+.cwtl .cwtl-eye{position:relative;z-index:4;flex:none;appearance:none;border:0;margin:0;padding:0 15px;display:grid;place-items:center end;width:var(--_eye-w);height:48px;
   --_face:var(--_eyepiece);border-radius:5px min(var(--_pill),24px) min(var(--_pill),24px) 5px;box-shadow:var(--_eye-shadow);color:var(--_icon);cursor:pointer;-webkit-tap-highlight-color:transparent;
   outline:3px solid transparent;outline-offset:2px;transition:filter ${T(0.32)} ${HOVER},transform ${T(0.2)} ${OUT},outline-color ${T(0.12)} ${OUT}}
 .cwtl[data-side=right] .cwtl-eye{place-items:center start;border-radius:min(var(--_pill),24px) 5px 5px min(var(--_pill),24px)}
-.cwtl-eye:focus-visible{outline-color:var(--_fr)}
+.cwtl .cwtl-eye:focus-visible{outline-color:var(--_fr)}
 :root[data-cw-hand] .cwtl{--_fr:transparent}
-.cwtl-eye svg{position:relative;width:17px;height:17px}
+.cwtl .cwtl-eye svg{position:relative;width:17px;height:17px}
 @media (hover:hover) and (pointer:fine){
-  .cwtl[data-phase=closed]:hover :is(.cwtl-tube,.cwtl-col,.cwtl-c2,.cwtl-eye),.cwtl-eye:hover{filter:brightness(1.03);transition-duration:${T(0.15)}}
+  .cwtl[data-phase=closed]:hover :is(.cwtl-tube,.cwtl-col,.cwtl-c2,.cwtl-eye),.cwtl .cwtl-eye:hover{filter:brightness(1.03);transition-duration:${T(0.15)}}
 }
 .cwtl[data-phase] .cwtl-eye:active{transform:translateY(1px);transition-duration:${T(0.15)},${T(0.1)},${T(0.12)}}
 .cwtl-in{flex:1;min-width:0;height:100%;appearance:none;border:0;outline:0;background:none;margin:0;padding:0 8px 0 18px;border-radius:inherit;
@@ -312,7 +333,7 @@ const CSS = `
 .cwtl .cwtl-row{position:relative;z-index:1;display:grid;gap:2px;min-height:40px;padding:9px 48px 9px 12px;border-radius:var(--_row-radius);color:inherit;text-decoration:none;cursor:pointer;outline:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .cwtl-t,.cwtl-d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cwtl .cwtl-t mark{background:none;color:var(--_match);font-weight:500}
-.cwtl-d{font-size:12.5px;line-height:18px;color:var(--_description)}
+.cwtl-d{font-size:12px;line-height:18px;color:var(--_description)}
 .cwtl .cwtl-list>.cwtl-gt{padding:8px 12px 4px;font-size:12px;font-weight:500;line-height:16px;color:var(--_groupTitle)}
 .cwtl .cwtl-list>.cwtl-gt:not(:nth-child(2)){margin-top:8px}
 .cwtl .cwtl-list>.cwtl-empty{display:grid;padding:8px 12px;min-height:40px}
@@ -328,7 +349,7 @@ const CSS = `
 .cwtl-ret svg{width:13px;height:13px}
 .cwtl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @supports (corner-shape:squircle){.cwtl-sheet,.cwtl .cwtl-row,.cwtl .cwtl-list>.cwtl-hl{corner-shape:squircle}}
-@media (prefers-reduced-motion:reduce){.cwtl *{transition-property:opacity!important}.cwtl-eye:active{transform:none}.cwtl .cwtl-row:active{scale:none}}
+@media (prefers-reduced-motion:reduce){.cwtl *{transition-property:opacity!important}.cwtl .cwtl-eye:active{transform:none}.cwtl .cwtl-row:active{scale:none}}
 `
 
 // Sound, made live with Web Audio, no files. A brass tube slides with a soft breath of friction and catches on its
@@ -420,7 +441,7 @@ const ITEMS: TelescopeSearchItem[] = [
   { label: "Wine and a chapter", href: "#wine-and-a-chapter", description: "Last Friday of the month, 19:30", keywords: "evening event reading", group: "The shop" },
   { label: "Winter opening hours", href: "#hours", description: "10:00 to 18:00, Thursdays to 21:00", keywords: "times open closed visit", group: "The shop" },
   { label: "Gift cards", href: "#gift-cards", description: "From €10, by email or in the post", keywords: "present voucher", group: "The shop" },
-  { label: "Order a book", href: "#order", description: "Here in two days if it isn't on the shelf", keywords: "buy request delivery", group: "The shop" },
+  { label: "Order a book", href: "#order", description: "Here in two days if it isn’t on the shelf", keywords: "buy request delivery", group: "The shop" },
 ]
 
 const Search = () => (
@@ -547,6 +568,10 @@ const ariaKeys = (keys: string[]) =>
     })
     .join(" ")
 
+// Closed, the tube comes out this far under the pointer, and goes in this far under a press before the pull, px.
+const TEASE = 10
+const PRESS = -7
+
 // useLayoutEffect warns during server rendering, so fall back to useEffect there.
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 type Phase = "closed" | "opening" | "open" | "closing"
@@ -609,7 +634,7 @@ export function TelescopeSearch({
   const viaKeys = useRef(false)
   const drop = useRef({ h: 0, v: 0, to: 0, raf: 0, t: 0, next: -1, wait: 0 })
   const last = useRef<{ hits: TelescopeSearchItem[]; q: string }>({ hits: [], q: "" })
-  const motion = useRef({ a: init ? 1 : 0, va: 0, b: init ? 1 : 0, vb: 0, to: init ? 1 : 0, hold: 0, tf: 1, loose: true, raf: 0, t: 0, heard: true })
+  const motion = useRef({ a: init ? 1 : 0, va: 0, b: init ? 1 : 0, vb: 0, to: init ? 1 : 0, hold: 0, tf: 1, loose: true, raf: 0, t: 0, heard: true, g: 0, vg: 0, over: false, down: false })
   const latest = useRef({ onSelect, onSearch, shortcuts, sound, open: (_: "shortcut") => {} })
 
   const setPhase = (p: Phase) => {
@@ -722,6 +747,7 @@ export function TelescopeSearch({
     if (!el) return
     el.style.setProperty("--_tube-out", m.a.toFixed(4))
     el.style.setProperty("--_collar-out", m.b.toFixed(4))
+    el.style.setProperty("--_give", `${m.g.toFixed(2)}px`)
   }
   const tick = (now: number) => {
     const m = motion.current
@@ -737,7 +763,12 @@ export function TelescopeSearch({
     const k2 = (m.to ? 190 : 260) / (m.tf * m.tf)
     const c2 = 2 * Math.sqrt(k2)
     const h = dt / 4
+    const give = m.to ? 0 : (m.over ? TEASE : 0) + (m.down ? PRESS : 0)
+    const kg = 170 / (m.tf * m.tf)
+    const cg = 2 * Math.sqrt(kg)
     for (let i = 0; i < 4 && h > 0; i++) {
+      m.vg += (kg * (give - m.g) - cg * m.vg) * h
+      m.g += m.vg * h
       // The tube aims a hair past its stop, so it seats instead of creeping the last pixels.
       m.va += (k1 * ((m.to ? 1.006 : -0.006) - m.a) - c1 * m.va) * h
       m.a += m.va * h
@@ -770,16 +801,47 @@ export function TelescopeSearch({
       m.b = m.to
       m.vb = 0
     }
+    const gDone = Math.abs(give - m.g) < 0.05 && Math.abs(m.vg) < 1
+    if (gDone) {
+      m.g = give
+      m.vg = 0
+    }
     write()
     // The words come in over the last few pixels, as the tube settles, so the field is ready without a wait.
     if (m.to && m.a > 0.97 && m.b > 0.9) setPhase("open")
-    if (aDone && bDone) {
+    if (aDone && bDone && !m.to) setPhase("closed")
+    if (aDone && bDone && gDone) {
       m.raf = 0
       setPhase(m.to ? "open" : "closed")
       return
     }
     m.raf = requestAnimationFrame(tick)
   }
+
+  const run = () => {
+    const m = motion.current
+    if (m.raf) return
+    m.t = performance.now()
+    m.raf = requestAnimationFrame(tick)
+  }
+  const speedOf = (el: HTMLElement) => {
+    const time = parseFloat(getComputedStyle(el).getPropertyValue("--cw-time"))
+    return Number.isFinite(time) ? time : 1
+  }
+  /** Pointing at the closed search pulls the tube out a touch, and a press pushes it in before the pull. */
+  const touch = (part: "over" | "down", on: boolean) => {
+    const el = root.current
+    const m = motion.current
+    if (!el || m[part] === on) return
+    if (on) {
+      if (isOpen || phaseNow.current !== "closed" || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+      m.tf = speedOf(el)
+      if (m.tf <= 0) return
+    }
+    m[part] = on
+    if (!m.to) run()
+  }
+  const held = (target: EventTarget) => (target as Element).closest?.(".cwtl-peek,.cwtl-eye")
 
   // Only a real change of open runs the motion. A remount, or React's double effect in dev, must not.
   const wasOpen = useRef(isOpen)
@@ -789,30 +851,27 @@ export function TelescopeSearch({
     const el = root.current
     const m = motion.current
     if (!el) return
-    const time = parseFloat(getComputedStyle(el).getPropertyValue("--cw-time"))
-    m.tf = Number.isFinite(time) ? time : 1
+    m.tf = speedOf(el)
     m.to = isOpen ? 1 : 0
+    m.over = m.down = false
     if (m.tf <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       cancelAnimationFrame(m.raf)
       m.raf = 0
       m.a = m.b = m.to
-      m.va = m.vb = 0
+      m.va = m.vb = m.g = m.vg = 0
       write()
       setPhase(isOpen ? "open" : "closed")
       if (latest.current.sound) tsPlay(isOpen ? "catch" : "seat")
       return
     }
+    // When closing, the words go and the sheet lifts before the tube moves. Shut half way out it has no words yet, and turns at once.
+    m.hold = isOpen || phaseNow.current !== "open" ? 0 : (wasShown.current ? 150 : 100) * m.tf
     setPhase(isOpen ? "opening" : "closing")
-    // When closing, the words go and the sheet lifts before the tube moves.
-    m.hold = isOpen ? 0 : (wasShown.current ? 150 : 100) * m.tf
     m.heard = false
     // The slide starts when the tube does, after the words have gone.
     if (latest.current.sound) tsPlay(isOpen ? "out" : "in", m.hold / 1000)
     m.loose = isOpen ? m.a > 0.5 : m.a < 0.5
-    if (!m.raf) {
-      m.t = performance.now()
-      m.raf = requestAnimationFrame(tick)
-    }
+    run()
   }, [isOpen])
 
   useEffect(hand, [])
@@ -998,7 +1057,15 @@ export function TelescopeSearch({
       onBlur={(e) => {
         if (isOpen && e.relatedTarget && !root.current?.contains(e.relatedTarget as Node)) closeNow(false)
       }}
+      onPointerOver={(e) => e.pointerType === "mouse" && touch("over", !!held(e.target))}
+      onPointerLeave={() => {
+        touch("over", false)
+        touch("down", false)
+      }}
+      onPointerUp={() => touch("down", false)}
+      onPointerCancel={() => touch("down", false)}
       onPointerDown={(e) => {
+        if (!isOpen && e.button === 0 && held(e.target)) touch("down", true)
         // A press on the open tube (not the field itself, not the eyepiece) keeps the field focused.
         const target = e.target as Element
         if (isOpen && target.closest(".cwtl-tube") && target !== input.current) {

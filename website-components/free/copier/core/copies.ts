@@ -3,10 +3,10 @@
 
 import { PH, PW } from "./layout"
 import type { Sfx } from "./sound"
-import { bleed, rng } from "./textures"
+import { bleed, pose, rng } from "./textures"
 
 type Page = { el: HTMLDivElement; x: number; y: number; r: number; out: boolean }
-type PageDrag = { sx: number; sy: number; x0: number; y0: number; lx: number; vx: number; tilt: number; k: number; moved: boolean }
+type PageDrag = { sx: number; sy: number; hx: number; hy: number; x0: number; y0: number; lx: number; vx: number; tilt: number; k: number; moved: boolean }
 
 export type CopiesContext = {
   /** The machine element the copies live in; they slide out under the overhang. */
@@ -97,8 +97,7 @@ export function createCopies(ctx: CopiesContext) {
       e.preventDefault()
       el.setPointerCapture(e.pointerId)
       ctx.wake()
-      el.getAnimations().forEach((a) => a.cancel())
-      drag = { sx: e.clientX, sy: e.clientY, x0: p.x, y0: p.y, lx: e.clientX, vx: 0, tilt: 0, k: ctx.deskScale(), moved: false }
+      drag = { sx: e.clientX, sy: e.clientY, hx: p.x, hy: p.y, x0: p.x, y0: p.y, lx: e.clientX, vx: 0, tilt: 0, k: ctx.deskScale(), moved: false }
     })
     ctx.on(el, "pointermove", (e: PointerEvent) => {
       if (!drag) return
@@ -107,6 +106,12 @@ export function createCopies(ctx: CopiesContext) {
       if (!drag.moved && Math.hypot(dx, dy) > 4) {
         drag.moved = true
         el.classList.add("cp-held")
+        // Taken wherever it is, also while it still slides, and lifted from there.
+        const now = pose(el)
+        el.getAnimations().forEach((a) => a.cancel())
+        drag.x0 = now.x - dx
+        drag.y0 = now.y - dy
+        if (!ctx.reduced()) el.animate([{ transform: `rotate(${now.r - p.r}deg) scale(${1 / 1.035})` }, { transform: "none" }], { duration: 180, easing: "cubic-bezier(.23,1,.32,1)", composite: "add" })
         ctx.sfx.paper()
       }
       if (!drag.moved) return
@@ -118,20 +123,21 @@ export function createCopies(ctx: CopiesContext) {
       p.y = drag.y0 + dy
       el.style.transform = pageT(p, `rotate(${drag.tilt}deg) scale(1.035)`)
     })
-    const up = () => {
+    const up = (e: PointerEvent) => {
       if (!drag) return
       const done = drag
       drag = null
       el.classList.remove("cp-held")
       if (!done.moved) {
-        // A click copies without moving the sheet.
+        // A click copies without moving the sheet; a touch the browser took back does nothing.
+        if (e.type !== "pointerup") return
         ctx.copy()
-        el.animate([{ transform: pageT(p) }, { transform: pageT(p, "translateY(-2px) scale(1.012)") }, { transform: pageT(p) }], { duration: 260, easing: "ease-out" })
+        if (!ctx.reduced()) el.animate([{ transform: "none" }, { transform: "translateY(-2px) scale(1.012)" }, { transform: "none" }], { duration: 260, easing: "ease-out", composite: "add" })
         return
       }
       ctx.sfx.settle()
       const from = el.style.transform
-      if (!p.out && !inTray(p)) {
+      if (e.type === "pointerup" && !p.out && !inTray(p)) {
         // Pulled out of the tray, it stays on the desk and the value is copied.
         p.out = true
         el.classList.add("cp-out")
@@ -140,8 +146,8 @@ export function createCopies(ctx: CopiesContext) {
         retire(p)
       } else if (!p.out) {
         // Dropped back inside the tray, it slides home.
-        p.x = done.x0
-        p.y = done.y0
+        p.x = done.hx
+        p.y = done.hy
       }
       el.style.transform = pageT(p)
       el.animate([{ transform: from }, { transform: pageT(p) }], { duration: 480, easing: "cubic-bezier(.22,1,.36,1)" })

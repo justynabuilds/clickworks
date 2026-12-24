@@ -224,7 +224,25 @@ const DARK = `--_dark:1;--_text:var(--cw-ink,#F2F2F2);${tones("d", {
   edge: "rgb(255 255 255 / .1)", veil: "var(--cw-page,#161617)", focus: "var(--_text)",
 })}`
 
-const CSS = `
+/** Keeps a site's own rules for plain tags (button, form, h2, svg) out. Weaker than any class, so yours still win. */
+const guard = (c: string) => {
+  const on = (tags: string) => `:where(.${c}) :is(${tags}):not(x y z)`
+  return `
+:is(section,article,figure,form,nav,div):where(.${c}):not(x y z){margin:0;padding:0}
+${on("button,input,textarea,select")}{width:auto;min-width:0;min-height:0;margin:0;letter-spacing:normal;text-transform:none;text-shadow:none;box-shadow:none}
+${on("section,article,figure,blockquote,form,nav,header,footer,p,ul,ol,li,label")}{margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-family:inherit;font-size:inherit;font-weight:inherit;font-style:inherit;line-height:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("ul,ol,li")}{list-style:none}
+${on("h1,h2,h3,h4")}{margin:0;padding:0;border:0;color:inherit;font-family:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("a,span,b,i,em,small")}{letter-spacing:inherit;text-transform:inherit}
+${on("label")}{display:inline}
+${on("svg")}{stroke:inherit}
+${on("svg")}:where(:not([fill])){fill:inherit}
+${on("svg")}:where([fill=none]){fill:none}
+${on("svg")}:where([fill=currentColor]){fill:currentColor}
+${on("svg")}:where([stroke=currentColor]){stroke:currentColor}`
+}
+
+const CSS = `${guard("cwfmp")}
 .cwfmp{${LIGHT}}
 .cwfmp[data-theme=dark]{${DARK}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cwfmp[data-theme=auto]{${DARK}}}

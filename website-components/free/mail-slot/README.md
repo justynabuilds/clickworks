@@ -1,6 +1,6 @@
 # Mail Slot
 
-For a newsletter, a waitlist or updates from a shop or a studio. The address goes on a small paper card above a long, narrow letterbox. Press Send, or drag the card down yourself: its edge pushes the flap open, the card slides in under it and the flap clacks shut. If the address is missing or broken, the card comes back, a mark takes the lamp's place under the slot and the line beside it says why. Once it's in, the lamp lights up and a thank-you takes the card's place.
+For a newsletter, a waitlist or updates from a shop or a studio. The address goes on a small paper card above a long, narrow letterbox. Press Send, or drag the card down yourself: its edge pushes the flap open, the card slides in under it and the flap clacks shut. If the address is missing or broken, the card comes back, a mark takes the lamp’s place under the slot and the line beside it says why. Once it’s in, the lamp lights up and a thank-you takes the card’s place.
 
 ![What it looks like](preview.webp)
 
@@ -33,7 +33,7 @@ export function Signup() {
       heading="One letter a month, with the best book we read."
       onSubmit={async (email) => {
         const res = await fetch("/api/subscribe", { method: "POST", body: JSON.stringify({ email }) })
-        if (!res.ok) throw new Error("The list didn't answer. Try again.")
+        if (!res.ok) throw new Error("The list didn’t answer. Try again.")
       }}
     />
   )

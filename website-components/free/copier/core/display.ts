@@ -20,15 +20,39 @@ export function createDisplay(matrix: HTMLCanvasElement, opts: { accent: RGB; re
   sized(matrix, MX.w, MX.h)
   let msg: Msg = { cols: [], scroll: false, t0: 0, blink: false }
   let raf = 0
+  // between steps it sleeps: a message moves 14 times a second, and a blink is slower still
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // what the display shows now, so it's drawn only when that changes
+  let drawn = ""
   let onScreen = true
 
   function show(text: string, options: { blink?: boolean } = {}) {
     const cols = matrixColumns(text)
     msg = { cols, scroll: cols.length > MX.cols, t0: performance.now(), blink: !!options.blink && !opts.reduced() }
+    drawn = ""
+    wake()
+  }
+
+  /** Draws in the next frame, whatever it was waiting for. */
+  function wake() {
+    clearTimeout(timer)
     if (!raf) raf = requestAnimationFrame(draw)
   }
 
   function draw(now: number) {
+    raf = 0
+    clearTimeout(timer)
+    const scrolls = msg.scroll && !opts.reduced()
+    // A scrolling or blinking message sets an alarm for its next step. A static one doesn't.
+    if (onScreen && (scrolls || msg.blink)) {
+      const since = now - msg.t0
+      const due = Math.min(scrolls ? 70 - (since % 70) : Infinity, msg.blink ? 420 - (since % 420) : Infinity)
+      timer = setTimeout(() => draw(performance.now()), Math.ceil(due))
+    }
+    const lit = !msg.blink || Math.floor((now - msg.t0) / 420) % 2 === 0
+    const step = msg.scroll ? Math.floor((now - msg.t0) / 70) : 0
+    if (drawn === `${step} ${lit}`) return
+    drawn = `${step} ${lit}`
     const ctx = matrix.getContext("2d")!
     ctx.setTransform(TS, 0, 0, TS, 0, 0)
     ctx.clearRect(0, 0, MX.w, MX.h)
@@ -37,9 +61,8 @@ export function createDisplay(matrix: HTMLCanvasElement, opts: { accent: RGB; re
     const dot = MX.pitch - 0.55
     const cols = msg.cols
     let start = 0
-    if (msg.scroll) start = (Math.floor((now - msg.t0) / 70) % (cols.length + 14)) - 4
+    if (msg.scroll) start = (step % (cols.length + 14)) - 4
     else start = -Math.floor((MX.cols - cols.length) / 2)
-    const lit = !msg.blink || Math.floor((now - msg.t0) / 420) % 2 === 0
     for (let x = 0; x < MX.cols; x++) {
       const col = cols[x + start]
       for (let y = 0; y < MX.rows; y++) {
@@ -57,30 +80,32 @@ export function createDisplay(matrix: HTMLCanvasElement, opts: { accent: RGB; re
         ctx.fill()
       }
     }
-    // A scrolling or blinking message keeps the loop alive. A static one stops it.
-    raf = onScreen && ((msg.scroll && !opts.reduced()) || msg.blink) ? requestAnimationFrame(draw) : 0
   }
 
   /** Pause the marquee while `el` is off screen or the tab is hidden. Returns a cleanup. */
   function watch(el: Element) {
     let inView = true
-    const wake = () => {
+    const seen = () => {
       onScreen = inView && !document.hidden
-      if (onScreen && !raf) raf = requestAnimationFrame(draw)
+      if (onScreen) wake()
+      else clearTimeout(timer)
     }
     const io = new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? true
-      wake()
+      seen()
     })
     io.observe(el)
-    document.addEventListener("visibilitychange", wake)
+    document.addEventListener("visibilitychange", seen)
     return () => {
       io.disconnect()
-      document.removeEventListener("visibilitychange", wake)
+      document.removeEventListener("visibilitychange", seen)
     }
   }
 
-  const stop = () => cancelAnimationFrame(raf)
+  const stop = () => {
+    cancelAnimationFrame(raf)
+    clearTimeout(timer)
+  }
 
   return { show, watch, stop }
 }

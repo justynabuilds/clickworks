@@ -131,8 +131,10 @@ type Spring = { k: number; c: number; m: number }
 type Tween = { d: number; e: [number, number, number, number] }
 const HEAVY: Spring = { k: 260, c: 32, m: 1.2 }
 const SETTLE: Spring = { k: 190, c: 27, m: 1 }
-// Paper let go: it whips back past flat and flutters once or twice before it lies still.
 const CURL: Spring = { k: 520, c: 42, m: 1 }
+// Taken while it still settles, the stub comes to the hand instead of jumping into it.
+const CATCH: Spring = { k: 1500, c: 76, m: 1 }
+// Paper let go: it whips back past flat and flutters once or twice before it lies still.
 const WHIP: Spring = { k: 210, c: 11, m: 1 }
 const FALL: Tween = { d: 0.85, e: [0.55, 0, 0.85, 0.4] }
 const QUICK: Tween = { d: 0.2, e: [0, 0, 0.58, 1] }
@@ -432,7 +434,25 @@ const DARK = `
   --_ft-stub:16%;
   ${DARK_PARTS}`
 
-const CSS = `
+/** Keeps a site's own rules for plain tags (button, form, h2, svg) out. Weaker than any class, so yours still win. */
+const guard = (c: string) => {
+  const on = (tags: string) => `:where(.${c}) :is(${tags}):not(x y z)`
+  return `
+:is(section,article,figure,form,nav,div):where(.${c}):not(x y z){margin:0;padding:0}
+${on("button,input,textarea,select")}{width:auto;min-width:0;min-height:0;margin:0;letter-spacing:normal;text-transform:none;text-shadow:none;box-shadow:none}
+${on("section,article,figure,blockquote,form,nav,header,footer,p,ul,ol,li,label")}{margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-family:inherit;font-size:inherit;font-weight:inherit;font-style:inherit;line-height:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("ul,ol,li")}{list-style:none}
+${on("h1,h2,h3,h4")}{margin:0;padding:0;border:0;color:inherit;font-family:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("a,span,b,i,em,small")}{letter-spacing:inherit;text-transform:inherit}
+${on("label")}{display:inline}
+${on("svg")}{stroke:inherit}
+${on("svg")}:where(:not([fill])){fill:inherit}
+${on("svg")}:where([fill=none]){fill:none}
+${on("svg")}:where([fill=currentColor]){fill:currentColor}
+${on("svg")}:where([stroke=currentColor]){stroke:currentColor}`
+}
+
+const CSS = `${guard("cwtk")}
 .cwtk{
   --_surface:var(--cwl-surface,var(--cw-surface,#F3F4F6));
   --_ink:var(--cwl-ink,var(--cw-ink,#111214));
@@ -610,7 +630,7 @@ export function TearTicket({
   const tornRef = useRef(start)
   // How far the tear has run, 0 to 1. A partial tear never heals.
   const maxRef = useRef(start ? 1 : 0)
-  const gesture = useRef({ on: false, id: -1, sx: 0, sy: 0, p: 0, ticked: 0 })
+  const gesture = useRef({ on: false, id: -1, sx: 0, sy: 0, p: 0, ticked: 0, caught: true })
   const latest = useRef({ sign, afterTear, sound, haptics, tearDistance, onChange })
   // At speed 0 nothing moves, but it still tears, at once.
   const still = speed === 0
@@ -619,7 +639,6 @@ export function TearTicket({
   const scale = clamp(width / 640, 0.6, 1)
   const compact = width < 480
   latest.current = { sign, afterTear, sound, haptics, tearDistance: tearDistance * scale, onChange }
-  const restX = 28 * scale
 
   useEffect(hand, [])
   useEffect(() => {
@@ -643,10 +662,34 @@ export function TearTicket({
     return () => ro.disconnect()
   }, [])
 
+  // Where the halves come to lie. On a phone there is no room beside the ticket, so the main part gives way too:
+  // the gap stays as it is, and the page never gets wider than the screen.
+  const apart = (dir: number) => {
+    const want = 28 * clamp((root.current?.offsetWidth || 640) / 640, 0.6, 1)
+    const box = root.current?.getBoundingClientRect()
+    const stub = root.current?.querySelector<HTMLElement>(`.${k}-stub`)
+    if (!box || !stub) return { sx: dir * want, mx: 0 }
+    const screen = document.documentElement.clientWidth
+    const [ahead, behind] = dir > 0 ? [screen - box.right, box.left] : [box.left, screen - box.right]
+    // turned by 5 degrees around its lower corner, its top reaches further out
+    const corner = stub.offsetHeight * Math.sin((5 * Math.PI) / 180)
+    const over = Math.max(0, want + corner + 2 - Math.max(0, ahead))
+    const give = Math.min(over, Math.max(0, behind - 2))
+    return { sx: dir * (want - over), mx: -dir * give }
+  }
+  useIsoLayoutEffect(() => {
+    if (!tornRef.current || latest.current.afterTear === "drop") return
+    const { sx, mx } = apart(latest.current.sign)
+    anim.set("sx", sx)
+    anim.set("mx", mx)
+  }, [width])
+
   // The starting pose, written straight away so a torn ticket never flashes whole.
   useIsoLayoutEffect(() => {
     const wasTorn = tornRef.current
-    anim.set("sx", wasTorn ? sign * restX : 0)
+    const rest = wasTorn ? apart(sign) : { sx: 0, mx: 0 }
+    anim.set("sx", rest.sx)
+    anim.set("mx", rest.mx)
     anim.set("sy", wasTorn ? 6 : 0)
     anim.set("sr", wasTorn ? sign * 5 : 0)
     anim.set("tear", wasTorn ? 1 : 0)
@@ -671,7 +714,6 @@ export function TearTicket({
     setDrag(false)
     anim.to("tear", 1, SNAP)
     anim.to("pull", 0, QUICK)
-    anim.to("mx", 0, SETTLE)
     if (!still && !anim.o.reduced) {
       setBent(true)
       anim.to("curl", 0, WHIP)
@@ -679,12 +721,15 @@ export function TearTicket({
       if (anim.get("curl") < 0.2) anim.push("curl", 9)
     }
     if (latest.current.afterTear === "drop") {
+      anim.to("mx", 0, SETTLE)
       anim.to("sx", dir * 36, FALL)
       anim.to("sy", 220, FALL)
       anim.to("sr", dir * 24, FALL)
       anim.to("so", 0, { d: 0.8, e: [0.7, 0, 1, 0.6] })
     } else {
-      anim.to("sx", dir * restX, HEAVY)
+      const { sx, mx } = apart(dir)
+      anim.to("sx", sx, HEAVY)
+      anim.to("mx", mx, HEAVY)
       anim.to("sy", 6, HEAVY)
       anim.to("sr", dir * 5, HEAVY)
     }
@@ -702,6 +747,7 @@ export function TearTicket({
     maxRef.current = 0
     setIsTorn(false)
     anim.to("tear", 0, EASE)
+    anim.to("mx", 0, HEAVY)
     anim.to("curl", 0, WHIP)
     if (latest.current.afterTear === "drop") {
       anim.set("sx", 0)
@@ -763,7 +809,10 @@ export function TearTicket({
       /* capture is best effort */
     }
     if (latest.current.sound) getAudio()
-    gesture.current = { on: true, id: e.pointerId, sx: e.clientX, sy: e.clientY, p: 0, ticked: maxRef.current }
+    // Taken again on its way back, it goes on from where it is.
+    const from = clamp(anim.get("pull"), 0, 0.99)
+    gesture.current = { on: true, id: e.pointerId, sx: e.clientX - latest.current.sign * from * Math.max(40, latest.current.tearDistance), sy: e.clientY, p: from, ticked: maxRef.current, caught: false }
+    anim.set("pull", anim.get("pull"))
     setDrag(true)
     if (!still && !anim.o.reduced) setBent(true)
     // Level the ticket while tearing, so the hand and the paper agree.
@@ -791,9 +840,14 @@ export function TearTicket({
     anim.set("pull", p)
     // It bends early, while the perforation still holds it, then follows the hand.
     if (!anim.o.reduced) anim.to("curl", Math.sin((Math.min(1, p * 1.15) * Math.PI) / 2), CURL)
-    anim.set("sr", dir * Math.max(p * 9, maxRef.current * 1.2))
-    anim.set("sx", dir * p * 4)
-    anim.set("mx", dir * p * 1.5)
+    const sr = dir * Math.max(p * 9, maxRef.current * 1.2)
+    const sx = dir * p * 4
+    if (!grip.caught) grip.caught = Math.abs(anim.get("sr") - sr) < 0.4 && Math.abs(anim.get("sx") - sx) < 0.4 && Math.abs(anim.get("sy")) < 0.4
+    const put = grip.caught ? anim.set : (name: string, v: number) => anim.to(name, v, CATCH)
+    put("sr", sr)
+    put("sx", sx)
+    put("sy", 0)
+    put("mx", dir * p * 1.5)
     // The paper stretches over the first 12% of the pull, then the tear starts running down the perforation.
     const tear = Math.max(0, (p - 0.12) / 0.88)
     if (tear > maxRef.current) {
@@ -815,7 +869,7 @@ export function TearTicket({
     if (!grip.on || e.pointerId !== grip.id) return
     grip.on = false
     setDrag(false)
-    if (grip.p >= 0.86) return tearOff(true)
+    if (grip.p >= 0.86 && e.type === "pointerup") return tearOff(true)
     // A partial tear stays partial: the stub settles back with a slight droop.
     const dir = latest.current.sign
     anim.to("sr", dir * maxRef.current * 1.2, SETTLE)
@@ -828,6 +882,8 @@ export function TearTicket({
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "Enter" && e.key !== " ") return
     e.preventDefault()
+    // a key held down is one press
+    if (e.repeat) return
     if (tornRef.current) putBack(true)
     else tearOff(true)
   }

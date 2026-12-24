@@ -1,6 +1,6 @@
 # Glyph Trail
 
-For a hero or section background. A field of small dots, pluses, crosses, rings and squares draws a slow drifting tone, or any image you give it, as an ordered dither: darker areas get bolder glyphs. Move the cursor across it and it leaves a trail of beads, stars or frames that blooms out and fades. Every glyph has smooth, sharp edges at the pixels it really covers, zoomed or not, and it only runs while it's on screen and something moves.
+For a hero or section background. A field of small dots, pluses, crosses, rings and squares draws a slow drifting tone, or any image you give it, as an ordered dither: darker areas get bolder glyphs. Move the cursor across it and it leaves a trail of beads, stars or frames that blooms out and fades. Every glyph has smooth, sharp edges at the pixels it really covers, zoomed or not, and it only runs while it’s on screen and something moves.
 
 ![What it looks like](preview.webp)
 

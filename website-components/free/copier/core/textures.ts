@@ -159,3 +159,9 @@ export function foamURL() {
   }
   return canvas.toDataURL()
 }
+
+/** Where an element is right now, moving or not: its place and its turn. */
+export function pose(el: HTMLElement) {
+  const m = new DOMMatrix(getComputedStyle(el).transform)
+  return { x: m.e, y: m.f, r: (Math.atan2(m.b, m.a) * 180) / Math.PI }
+}

@@ -1,6 +1,6 @@
 # Score Dial
 
-For the moment after an order, a visit or a month of using something. Move over the dial and a slim needle follows, the marks beside it rise in a wave and the big number rolls along. Let go and the score is set. The sheet then opens to one short question that fits it: what did you like, what was missing, or what went wrong. A line can be added and sent, and the thank-you takes the same place. The score can be changed at any time.
+For the moment after an order, a visit or a month of using something. The question sits in the middle of the dial. Move over the marks and the number takes its place, the marks rise in a wave under your finger, and ink climbs every one of them up to your score. Let go and the sheet opens to one short question that fits it: what you liked, what was missing, or what went wrong. The thank-you takes its place without changing the height.
 
 ![What it looks like](preview.webp)
 

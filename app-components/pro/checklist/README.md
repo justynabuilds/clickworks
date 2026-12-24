@@ -1,6 +1,6 @@
 # Checklist
 
-A short list you tick off by hand. Every job has a small box pressed into the paper: draw a tick in it with a finger, a mouse or a pencil and it stays as you drew it, thin where you were quick and full where you slowed. Tap the job instead and a tick writes itself, never quite the same twice. Draw a line through a job's words and it's crossed off the list. Tap a tick and the ink rolls back.
+A short list you tick off by hand. Draw the tick in a job’s box and it stays as you drew it, full where the pen was slow and thin where it flicked. Tap the job instead and a tick writes itself, never quite the same twice, and the row gives a little under the pen. Draw a line through a job’s words and it’s off the list. How many are done stands big at the top, and when it’s all of them a line is drawn under the words.
 
 ![What it looks like](preview.webp)
 

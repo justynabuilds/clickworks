@@ -1,6 +1,6 @@
 # Shortcut
 
-The card a site opens with ?: Search, Save, Undo and the rest, each with its keys. Press a listed shortcut anywhere on the page and its keys go down while the row lights for a moment; Save says Saved. Hold ⌘ and only the rows that use it stay, their ⌘ keys half sunk, so people see what they can do next. A Mac shows ⌘ and ⇧, anything else shows Ctrl and Shift. The same keys come as a hint too, to put ⌘ K inside a search field or ⌘ S inside a Save button.
+The card a site opens with ?: a drawn keyboard, and under it Find, Save, Undo and the rest. Point at a shortcut and ink spreads over its keys, so you see where your fingers go. Press it on your own keyboard and the drawn keys go down with yours, the ink moves to them, and the card says what happened: Saved. Every other key you press goes down too. A Mac shows ⌘ and ⇧, anything else shows Ctrl and Shift. The same keys come as a small hint, to put ⌘ K inside a search field or ⌘ S inside a Save button.
 
 ![What it looks like](preview.webp)
 

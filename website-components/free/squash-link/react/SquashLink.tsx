@@ -291,6 +291,7 @@ const CSS = `
   color:var(--_text);text-decoration:none;cursor:pointer;border-radius:var(--cw-control-radius,8px);-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;
   outline:0;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent;transition:color ${T(".32s")} cubic-bezier(.25,.46,.45,.94),opacity ${T(".12s")} ease,box-shadow ${T(".12s")} ease}
 @supports (corner-shape:squircle){.cwsq{border-radius:var(--cw-control-radius,12px);corner-shape:squircle}}
+a.cwsq{background:none;text-decoration:none}
 .cwsq[data-size=sm]{--_font-size:12px}
 .cwsq[data-size=lg]{--_font-size:20px}
 .cwsq[data-size=inherit]{--_font-size:inherit;letter-spacing:inherit}

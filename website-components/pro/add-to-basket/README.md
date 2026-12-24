@@ -1,6 +1,6 @@
 # Add to Basket
 
-For buying more than one of something. Slide along the numbers, or pull the stack itself, and another bar drops on top while the pile sways and settles. Press the button and a hatch opens under them: the bars fall through, the lowest first, and the button says how many are in your basket. If the shop says no, they land back on the stack. The bars are real 3D in one soft light, with your product’s name pressed into them.
+For anything a shop sells, one at a time or two dozen. The button’s ink swells up under the number you’ve chosen. Slide it along the scale, or press another number, and the ink runs there with the price rolling after it. Press the button and the swell sinks in, a ripple goes along the edge, and it says Added. If the shop says no, the swell comes up again where it was and the line under the button says so. Sizes, colours or kinds of ticket go in a row above, each with its own price and stock.
 
 ![What it looks like](preview.webp)
 

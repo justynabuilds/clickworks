@@ -1,6 +1,6 @@
 # Day Planner
 
-A working day as a strip of folded paper, with your plans lying on it. Push a plan and the folds close up ahead of it and open behind, and any plan in its way moves along too. Pull it sideways to lift it over the others, or pull its edge to make it longer. Press the folds and a new one comes up, ready for its name. A small pin shows what time it is now.
+Today as one column, from the first hour to the last, with a line at the time it is now. The plan that lies on the line fills with ink. The free time left stands on top and in every gap. Drag on free time and a plan grows under your hand, then give it a name. Move a plan into the next one and it pushes: they touch, the push goes down the line, and everything comes back when you do. Against the end of the day the plans pack up and your hand feels it.
 
 ![What it looks like](preview.webp)
 

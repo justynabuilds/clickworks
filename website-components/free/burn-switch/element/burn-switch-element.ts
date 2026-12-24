@@ -74,6 +74,7 @@ export class BurnSwitchElement extends HTMLElement {
   #visible = true
   #busy = false
   #io: IntersectionObserver | null = null
+  #calm: MediaQueryList | null = null
   #mo: MutationObserver | null = null
   #onVis = () => this.#kick()
 
@@ -131,6 +132,9 @@ export class BurnSwitchElement extends HTMLElement {
       this.#mo.observe(target, { attributes: true, attributeFilter: [this.themeAttribute === "class" ? "class" : this.themeAttribute] })
     }
     document.addEventListener("visibilitychange", this.#onVis)
+    // the fire comes back if reduced motion is turned off while the page is open
+    this.#calm = matchMedia("(prefers-reduced-motion: reduce)")
+    this.#calm.addEventListener("change", this.#onVis)
     this.#kick()
   }
   disconnectedCallback() {
@@ -138,6 +142,7 @@ export class BurnSwitchElement extends HTMLElement {
     this.#io?.disconnect(); this.#io = null
     this.#mo?.disconnect(); this.#mo = null
     document.removeEventListener("visibilitychange", this.#onVis)
+    this.#calm?.removeEventListener("change", this.#onVis); this.#calm = null
   }
 
   /** Flip with the full animation. Resolves when the new theme is in place. */

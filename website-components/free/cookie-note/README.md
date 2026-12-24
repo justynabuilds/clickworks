@@ -1,6 +1,6 @@
 # Cookie Note
 
-A white paper note in a corner of the page, with a calm heading, one line and two answers of the same size. Whichever is pressed, the sheet buckles, is squeezed twice into a ball with your answer still in ink on it, drops, bounces once and rolls off the nearest side. It is real paper: a mesh worked out in idle moments that folds, keeps its creases and can't pass through itself. Let me choose opens the categories as boxes printed on the note. Opened again from a footer link, the ball rolls back in and smooths itself out, creases and all. The choice is kept with a version, the note never blocks the page, and readConsent tells your scripts what they may run, so nothing optional loads before someone says yes.
+A white paper note in a corner of the page, with a calm heading, one line and two answers of the same size. As the pointer comes near the answers, the corner of the sheet turns up. Whichever is pressed, the sheet is squeezed in two grips into a ball of flat facets with its own words and your answer on them, drops, settles and rolls off the nearest side. It stands on whichever corner is lowest, so it rolls unevenly, like paper does. Let me choose opens the categories on the note. Opened again from a link, the same ball rolls back in and unfolds with the choices on it, and it can be called back while it’s still on its way out. The choice is kept with a version, the note never blocks the page, and readConsent tells your scripts what they may run, so nothing optional loads before someone says yes.
 
 ![What it looks like](preview.webp)
 

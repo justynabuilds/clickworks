@@ -164,16 +164,37 @@ ${scope} .cwmt-list{inset:auto;top:calc(100% + 8px);right:0;display:grid;gap:2px
 ${scope}[data-side=right] .cwmt-list{right:auto;left:0;transform-origin:top left}
 ${scope}[data-open] .cwmt-list{opacity:1;transform:none;visibility:visible;transition:opacity ${T(0.22)} ${OUT},transform ${T(0.22)} ${GLIDE}}
 ${scope} .cwmt-plate{position:relative;inset:auto;width:auto;height:auto;transform:none}
-${scope} .cwmt-face{position:relative;inset:auto;width:auto;min-height:40px;padding:8px 12px;gap:12px;border:0;border-radius:var(--r2);background:none;box-shadow:none;justify-content:flex-start;font-size:14px;transform:none!important}
+${scope} .cwmt-face{position:relative;inset:auto;width:auto;border-radius:var(--r2);font-size:14px}
+${scope} .cwmt-face::before{content:none}
+${scope} .cwmt-blade{position:relative;inset:auto;min-height:40px;padding:8px 12px;gap:12px;border:0;background:none;box-shadow:none;justify-content:flex-start;transform:none}
+${scope} .cwmt-lit{background:var(--_hover);box-shadow:var(--sunk);opacity:0;transition:opacity ${T(0.28)} ${HOVER}}
 ${scope} .cwmt-face[data-lit] .cwmt-lit{opacity:1;transition-duration:${T(0.15)}}
-${scope} .cwmt-lit{background:var(--_hover);box-shadow:var(--sunk)}
+${scope} :is(.cwmt-ic,.cwmt-tx,.cwmt-cur){opacity:1}
 ${scope} .cwmt-ic{align-self:start;margin-top:2px}
 ${scope} .cwmt-tx{max-width:none}
 ${scope} .cwmt-cur{align-self:start;margin-top:7px}
 ${scope} .cwmt-d{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
 `
 
-const CSS = `
+/** Keeps a site's own rules for plain tags (button, form, h2, svg) out. Weaker than any class, so yours still win. */
+const guard = (c: string) => {
+  const on = (tags: string) => `:where(.${c}) :is(${tags}):not(x y z)`
+  return `
+:is(section,article,figure,form,nav,div):where(.${c}):not(x y z){margin:0;padding:0}
+${on("button,input,textarea,select")}{width:auto;min-width:0;min-height:0;margin:0;letter-spacing:normal;text-transform:none;text-shadow:none;box-shadow:none}
+${on("section,article,figure,blockquote,form,nav,header,footer,p,ul,ol,li,label")}{margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-family:inherit;font-size:inherit;font-weight:inherit;font-style:inherit;line-height:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("ul,ol,li")}{list-style:none}
+${on("h1,h2,h3,h4")}{margin:0;padding:0;border:0;color:inherit;font-family:inherit;letter-spacing:inherit;text-transform:inherit}
+${on("a,span,b,i,em,small")}{letter-spacing:inherit;text-transform:inherit}
+${on("label")}{display:inline}
+${on("svg")}{stroke:inherit}
+${on("svg")}:where(:not([fill])){fill:inherit}
+${on("svg")}:where([fill=none]){fill:none}
+${on("svg")}:where([fill=currentColor]){fill:currentColor}
+${on("svg")}:where([stroke=currentColor]){stroke:currentColor}`
+}
+
+const CSS = `${guard("cwmt")}
 .cwmt{
   --_surface:var(--cwl-surface,var(--cw-surface,#FFFFFF));
   --_sunk:var(--cwl-sunk,var(--cw-sunk,#E9EBEF));
@@ -213,17 +234,17 @@ const CSS = `
 .cwmt[data-side=right]{justify-content:flex-start}
 .cwmt *{box-sizing:border-box}
 .cwmt:not([data-live]) *{transition:none!important}
-.cwmt :is(.cwmt-list,.cwmt-face){--pearl:radial-gradient(120% 70% at 24% 0%,color-mix(in oklab,var(--_lift) 90%,transparent),transparent 58%),linear-gradient(180deg,color-mix(in oklab,var(--_pearl-base),var(--_lift) 75%),var(--_pearl-base) 60%,color-mix(in oklab,var(--_pearl-base),var(--_ink) 2.5%))}
+.cwmt .cwmt-list{--pearl:radial-gradient(120% 70% at 24% 0%,color-mix(in oklab,var(--_lift) 90%,transparent),transparent 58%),linear-gradient(180deg,color-mix(in oklab,var(--_pearl-base),var(--_lift) 75%),var(--_pearl-base) 60%,color-mix(in oklab,var(--_pearl-base),var(--_ink) 2.5%))}
 .cwmt-a{position:relative;z-index:30;display:inline-flex;flex:none;max-width:100%}
-.cwmt-key{appearance:none;border:0;margin:0;position:relative;z-index:1;display:inline-flex;align-items:center;max-width:100%;height:40px;padding:0 38px 0 18px;border-radius:var(--cw-control-radius,14px);font:inherit;font-size:14px;font-weight:500;line-height:1;letter-spacing:-.005em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+.cwmt .cwmt-key{appearance:none;border:0;margin:0;position:relative;z-index:1;display:inline-flex;align-items:center;max-width:100%;height:40px;padding:0 38px 0 18px;border-radius:var(--cw-control-radius,14px);font:inherit;font-size:14px;font-weight:500;line-height:1;letter-spacing:-.005em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
   color:var(--_key-ink);background:linear-gradient(180deg,color-mix(in oklab,var(--_key),white calc(16% * var(--_sheen))) 0%,var(--_key) 55%,color-mix(in oklab,var(--_key),black calc(12% * var(--_sheen))) 100%);
   box-shadow:inset 0 1px 0 rgb(255 255 255 / calc(.22 * var(--_sheen))),inset 0 0 0 1px rgb(255 255 255 / calc(.07 * var(--_sheen))),0 0 0 1px color-mix(in oklab,var(--_key),black 20%),0 1px 1px rgb(var(--_shadow) / calc(.12 * var(--_k))),0 8px 18px -8px rgb(var(--_shadow) / calc(.5 * var(--_k)));
   outline:3px solid transparent;outline-offset:0;transition:transform ${T(0.2)} ${OUT},filter ${T(0.32)} ${HOVER},outline-color ${T(0.12)} ${OUT}}
 .cwmt[data-side=right] .cwmt-key{padding:0 18px 0 38px}
-@media (hover:hover) and (pointer:fine){.cwmt-key:hover{filter:brightness(1.12);transition-duration:${T(0.2)},${T(0.15)},${T(0.12)}}}
-.cwmt-key:active{transform:translateY(1px);transition-duration:${T(0.1)},${T(0.15)},${T(0.12)}}
-.cwmt-key{will-change:filter}
-.cwmt-key:focus-visible{outline-color:var(--_ring)}
+@media (hover:hover) and (pointer:fine){.cwmt .cwmt-key:hover{filter:brightness(1.12);transition-duration:${T(0.2)},${T(0.15)},${T(0.12)}}}
+.cwmt .cwmt-key:active{transform:translateY(1px);transition-duration:${T(0.1)},${T(0.15)},${T(0.12)}}
+.cwmt .cwmt-key{will-change:filter}
+.cwmt .cwmt-key:focus-visible{outline-color:var(--_ring)}
 :root[data-cw-hand] .cwmt{--_ring:transparent}
 .cwmt-kl{overflow:hidden;text-overflow:ellipsis}
 /* The rivet: the domed pin every plate turns on. */
@@ -235,24 +256,29 @@ const CSS = `
 .cwmt .cwmt-plate{position:absolute;top:1px;right:0;width:var(--_len);height:38px;margin:0;padding:0;max-width:none;list-style:none;z-index:var(--z);transform-origin:calc(100% - 19px) 50%;transform:rotate(calc(var(--a) * var(--_swing) * -1deg))}
 .cwmt[data-side=right] .cwmt-plate{right:auto;left:0;transform-origin:19px 50%;transform:rotate(calc(var(--a) * var(--_swing) * 1deg))}
 .cwmt:not([data-open]):not([data-moving]) .cwmt-plate{visibility:hidden}
-.cwmt .cwmt-face{appearance:none;margin:0;position:absolute;top:0;bottom:0;right:0;width:calc(38px + (var(--_len) - 38px) * var(--_ext));max-width:none;display:flex;align-items:center;gap:8px;padding:0 20px;overflow:hidden;border-radius:999px;
-  font:inherit;font-size:15px;font-weight:500;line-height:20px;letter-spacing:-.005em;text-align:start;white-space:nowrap;color:var(--_label);text-decoration:none;cursor:pointer;outline:none;pointer-events:none;-webkit-tap-highlight-color:transparent;
-  --_hl:0;
+/* The link itself stands still: it is only the place that answers the pointer, a blade long and as wide as its share of
+   the fan, so a blade that slides out never moves away from under the hand. */
+.cwmt .cwmt-face{appearance:none;margin:0;padding:0;border:0;background:none;box-shadow:none;position:absolute;top:0;bottom:0;right:0;width:calc(38px + (var(--_len) - 38px) * var(--_ext));max-width:none;display:block;border-radius:999px;
+  font:inherit;font-size:15px;font-weight:500;line-height:20px;letter-spacing:-.005em;text-align:start;white-space:nowrap;color:var(--_label);text-decoration:none;cursor:pointer;outline:none;pointer-events:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;transition:none}
+.cwmt[data-side=right] .cwmt-face{right:auto;left:0}
+.cwmt[data-open] .cwmt-face{pointer-events:auto}
+.cwmt-face::before{content:"";position:absolute;right:19px;left:0;top:50%;height:calc((var(--_len) - 19px) * var(--w,0) * 2);transform:translateY(-50%);clip-path:polygon(100% 50%,0 0,0 100%)}
+.cwmt[data-side=right] .cwmt-face::before{right:0;left:19px;clip-path:polygon(0 50%,100% 0,100% 100%)}
+.cwmt-blade{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 20px;overflow:hidden;border-radius:inherit;
+  /* --_hl, how far the blade is pulled out, and --_dim, how quiet its label is, come from two springs of its own. */
+  --_hl:0;--_dim:0;transform:translateX(calc(var(--_hl) * -8px));
   /* A white blade with a rim that darkens toward its lower edge, and cool layered shadows that only arrive once
      the plates have slid out of the key, and grow when a blade is pulled out under the pointer. */
   border:1px solid transparent;
   background:linear-gradient(180deg,var(--_plate) 0%,var(--_plate-foot) 100%) padding-box,linear-gradient(180deg,var(--_plate-top) 0%,var(--_plate-rim) 100%) border-box;
   box-shadow:var(--_blade-edge),0 1px 1.5px rgb(var(--_shadow) / calc(.07 * var(--_k) * var(--_shadow-in))),0 calc(10px + var(--_hl) * 6px) calc(26px + var(--_hl) * 12px) -12px rgb(var(--_shadow) / calc((.26 + var(--_hl) * .1) * var(--_k) * var(--_shadow-in)));
-  transition:transform ${T(0.32)} ${OUT},box-shadow ${T(0.32)} ${OUT},scale ${T(0.16)} ${OUT}}
-.cwmt .cwmt-face:active{scale:.98}
-.cwmt:not([data-mode=list]) .cwmt-face[data-lit]{--_hl:1;transform:translateX(-8px);transition-duration:${T(0.18)}}
-.cwmt[data-side=right]:not([data-mode=list]) .cwmt-face[data-lit]{transform:translateX(8px)}
-.cwmt[data-open] .cwmt-face{pointer-events:auto}
-.cwmt[data-side=right] .cwmt-face{right:auto;left:0;justify-content:flex-end}
-.cwmt-face::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 3px var(--_ring);transition:opacity ${T(0.12)} ${OUT}}
-.cwmt-face:focus-visible::after{opacity:1}
-.cwmt-lit{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(180deg,var(--_plateLit),color-mix(in oklab,var(--_plateLit),var(--_plate) 15%));box-shadow:inset 0 1px 0 var(--_rim);transition:opacity ${T(0.28)} ${HOVER}}
-.cwmt-lit{will-change:opacity}
+  transition:scale ${T(0.16)} ${OUT}}
+.cwmt[data-side=right] .cwmt-blade{justify-content:flex-end;transform:translateX(calc(var(--_hl) * 8px))}
+.cwmt-face:active .cwmt-blade{scale:.98}
+.cwmt-blade::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 3px var(--_ring);transition:opacity ${T(0.12)} ${OUT}}
+.cwmt-face:focus-visible .cwmt-blade::after{opacity:1}
+.cwmt-lit{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--_hl);background:linear-gradient(180deg,var(--_plateLit),color-mix(in oklab,var(--_plateLit),var(--_plate) 15%));box-shadow:inset 0 1px 0 var(--_rim)}
+.cwmt-ic,.cwmt-tx,.cwmt-cur{opacity:calc(1 - var(--_dim) * .55)}
 .cwmt-ic{position:relative;display:grid;place-items:center;flex:none;width:15px;height:15px;color:var(--_icon)}
 .cwmt-ic>svg{width:15px;height:15px}
 .cwmt-tx{position:relative;display:grid;min-width:0;max-width:calc(var(--_len) - 80px)}
@@ -261,8 +287,8 @@ const CSS = `
 .cwmt-cur{position:relative;flex:none;width:6px;height:6px;border-radius:50%;background:var(--_current)}
 ${LIST(".cwmt[data-mode=list]")}
 @container cwmt (width < 240px){${LIST(".cwmt[data-layout=auto]")}}
-@supports (corner-shape:squircle){.cwmt-key{corner-shape:squircle;border-radius:calc(var(--cw-control-radius,14px) * 1.3)}.cwmt-list{corner-shape:squircle}.cwmt[data-mode=list] .cwmt-face{corner-shape:squircle}.cwmt-lit,.cwmt-face::after{corner-shape:inherit}@container cwmt (width < 240px){.cwmt[data-layout=auto] .cwmt-face{corner-shape:squircle!important}}}
-@media (prefers-reduced-motion:reduce){.cwmt .cwmt-list,.cwmt-key:active{transform:none}.cwmt .cwmt-face:active{scale:none}}
+@supports (corner-shape:squircle){.cwmt .cwmt-key{corner-shape:squircle;border-radius:calc(var(--cw-control-radius,14px) * 1.3)}.cwmt-list{corner-shape:squircle}.cwmt[data-mode=list] .cwmt-face{corner-shape:squircle}.cwmt-blade,.cwmt-lit,.cwmt-blade::after{corner-shape:inherit}@container cwmt (width < 240px){.cwmt[data-layout=auto] .cwmt-face{corner-shape:squircle!important}}}
+@media (prefers-reduced-motion:reduce){.cwmt .cwmt-list,.cwmt .cwmt-key:active,.cwmt .cwmt-blade{transform:none}.cwmt-face:active .cwmt-blade{scale:none}}
 `
 
 // Sound, made live with Web Audio, no files. The blades are steel on a rivet: as they seat at their angles there is
@@ -348,6 +374,20 @@ function lookStyle(p: Look, style?: CSSProperties) {
   return { ...vars, ...style } as CSSProperties
 }
 
+/** A value on its way somewhere, with no overshoot. pace is how quickly it gets there. */
+type Glide = { x: number; v: number; to: number }
+const glide = (g: Glide, pace: number, dt: number) => {
+  const far = g.x - g.to
+  const b = g.v + pace * far
+  const e = Math.exp(-pace * dt)
+  g.x = g.to + (far + b * dt) * e
+  g.v = (g.v - pace * b * dt) * e
+  if (Math.abs(g.x - g.to) > 0.001 || Math.abs(g.v) > 0.01) return true
+  g.x = g.to
+  g.v = 0
+  return false
+}
+
 const idOf = (item: MultitoolMenuItem) => item.id ?? item.href ?? item.label
 const px = (value?: number) => (value == null ? undefined : `${value}px`)
 
@@ -397,6 +437,8 @@ export function MultitoolMenu({
   useEffect(hand, [])
   const focusAt = useRef(-1)
   const leaveTimer = useRef(0)
+  // Each blade has two springs of its own: how far it is pulled out, and how quiet its label is.
+  const pull = useRef({ blades: [] as { lift: Glide; dim: Glide }[], at: -1, raf: 0, t: 0 }).current
   const count = items.length
   const step = count > 1 ? spread / (count - 1) : 0
 
@@ -417,6 +459,49 @@ export function MultitoolMenu({
     else setOpen(true)
   }
 
+  const drawPull = () =>
+    pull.blades.forEach(({ lift, dim }, i) => {
+      const blade = faces.current[i]?.firstElementChild as HTMLElement | null | undefined
+      blade?.style.setProperty("--_hl", lift.x.toFixed(4))
+      blade?.style.setProperty("--_dim", dim.x.toFixed(4))
+    })
+  const stepPull = (now: number) => {
+    const rate = speed ?? 1
+    const dt = rate > 0 ? (Math.min(0.032, Math.max(0, (now - pull.t) / 1000)) * rate) : 1
+    pull.t = now
+    let busy = false
+    for (const { lift, dim } of pull.blades) {
+      busy = glide(lift, 18, dt) || busy
+      busy = glide(dim, 15, dt) || busy
+    }
+    drawPull()
+    pull.raf = busy ? requestAnimationFrame(stepPull) : 0
+  }
+  const wakePull = () => {
+    if (pull.raf) return
+    pull.t = performance.now()
+    pull.raf = requestAnimationFrame(stepPull)
+  }
+  /** Pulls one blade out and quiets the other labels. -1 lets them all go. */
+  const reach = (index: number) => {
+    if (pull.at === index && (index < 0 || pull.blades[index]?.lift.to === 1)) return
+    pull.at = index
+    for (let i = 0; i < count; i++) {
+      const blade = (pull.blades[i] ??= { lift: { x: 0, v: 0, to: 0 }, dim: { x: 0, v: 0, to: 0 } })
+      blade.lift.to = i === index ? 1 : 0
+      blade.dim.to = index >= 0 && i !== index ? 1 : 0
+    }
+    wakePull()
+  }
+  /** The blade starts home at once, from where it is, without carrying its speed outward. */
+  const release = () => {
+    const lift = pull.blades[pull.at]?.lift
+    if (!lift) return
+    lift.to = 0
+    lift.v = Math.min(lift.v, 0)
+    wakePull()
+  }
+
   // Transitions switch on after the first frame, so nothing eases in on load or on a theme change while mounting.
   useEffect(() => {
     const el = root.current
@@ -431,6 +516,7 @@ export function MultitoolMenu({
     const el = root.current
     const state = spring.current
     const target = isOpen ? 1 : 0
+    if (!isOpen) reach(-1)
     if (!el) return
     const stiffness = isOpen ? 160 : 450
     const damping = 2 * Math.sqrt(stiffness) * (isOpen ? 0.82 : 1)
@@ -449,7 +535,7 @@ export function MultitoolMenu({
     el.setAttribute("data-moving", "")
     state.t = performance.now()
     const tick = (now: number) => {
-      const dt = (Math.min(0.032, (now - state.t) / 1000) * rate) / 4
+      const dt = (Math.min(0.032, Math.max(0, (now - state.t) / 1000)) * rate) / 4
       state.t = now
       for (let i = 0; i < 4; i++) {
         state.v += (-stiffness * (state.p - target) - damping * state.v) * dt
@@ -490,7 +576,14 @@ export function MultitoolMenu({
     return () => document.removeEventListener("pointerdown", pressAway, true)
   })
 
-  useEffect(() => () => clearTimeout(leaveTimer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(leaveTimer.current)
+      cancelAnimationFrame(pull.raf)
+      pull.raf = 0
+    },
+    [],
+  )
 
   const onToggleKey = (e: KeyboardEvent) => {
     if (e.key === "ArrowDown") openAt(0)
@@ -522,15 +615,20 @@ export function MultitoolMenu({
     if (closeOnSelect) close(!!root.current?.contains(document.activeElement))
   }
 
-  // The light follows the pointer at once, but leaving waits a moment, so crossing the wedge between two
-  // plates never blinks.
+  // A blade answers at once and goes home at once. Only the other labels wait a moment before they come back, so
+  // moving from one blade to the next never blinks.
   const point = (i: number) => {
     clearTimeout(leaveTimer.current)
+    reach(i)
     if (hot !== i) setHot(i)
   }
   const away = () => {
+    release()
     clearTimeout(leaveTimer.current)
-    leaveTimer.current = window.setTimeout(() => setHot(-1), 80)
+    leaveTimer.current = window.setTimeout(() => {
+      reach(-1)
+      setHot(-1)
+    }, 90)
   }
 
   return (
@@ -545,7 +643,7 @@ export function MultitoolMenu({
       data-open={isOpen || undefined}
       style={lookStyle(
         { colors, darkColors, radius, controlRadius, padding, font, shadow, finish, speed },
-        { "--p": startProgress, "--_length": px(length), "--_list-width": px(listWidth), ...style } as CSSProperties,
+        { "--p": startProgress, "--w": count > 1 ? Math.tan((Math.min(12, step / 2) * Math.PI) / 180).toFixed(4) : 0, "--_length": px(length), "--_list-width": px(listWidth), ...style } as CSSProperties,
       )}
       onKeyDown={(e) => {
         if (e.key === "Escape" && isOpen) close(true)
@@ -597,11 +695,12 @@ export function MultitoolMenu({
               onPointerDown: () => point(i),
               onPointerCancel: away,
               onPointerLeave: away,
-              onFocus: () => setHot(i),
+              onFocus: (e: { currentTarget: HTMLElement }) => e.currentTarget.matches(":focus-visible") && point(i),
+              onBlur: away,
               onClick: (e: MouseEvent) => pick(item, e),
             }
             const body = (
-              <>
+              <span className="cwmt-blade">
                 <span className="cwmt-lit" aria-hidden="true" />
                 {showIcons && item.icon ? <span className="cwmt-ic">{item.icon}</span> : null}
                 <span className="cwmt-tx">
@@ -609,7 +708,7 @@ export function MultitoolMenu({
                   {showDescriptions && item.description ? <span className="cwmt-d">{item.description}</span> : null}
                 </span>
                 {here ? <span className="cwmt-cur" aria-hidden="true" /> : null}
-              </>
+              </span>
             )
             return (
               <li key={idOf(item)} className="cwmt-plate" style={{ "--a": startAngle + i * step, "--z": count - i } as CSSProperties}>

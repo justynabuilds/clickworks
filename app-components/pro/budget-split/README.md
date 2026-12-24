@@ -1,6 +1,6 @@
 # Budget Split
 
-A month’s money as stacks of coins, with what’s left in its own stack. Tap a part’s stack and a coin is picked up, thrown over and lands with a clink, rattling flat as the stack sways. Hold to keep stacking. Pick any coin up and drop it on another stack, or back on what’s left. The big figure at the top rolls down to nothing as every coin finds a place.
+A month’s money, shared out by hand. Every part is a block as tall as its money, and what’s left waits at the bottom with the big figure. Pull a block’s lower edge down to give it more, up to take some back; or tap the amount and type. The edge flows like ink: it goes first under your finger, and the rest comes after. When every bit has a place the seams heal from your hand outwards and the card becomes one solid piece.
 
 ![What it looks like](preview.webp)
 

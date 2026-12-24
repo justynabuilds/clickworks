@@ -9,7 +9,7 @@ import { GH, GW, SH, SW, W } from "./layout"
 import type { FontSpec } from "./fonts"
 import { createSheets } from "./sheets"
 import { createSound } from "./sound"
-import { bleed, foamURL, into, noiseURL, sized } from "./textures"
+import { bleed, foamURL, into, noiseURL, pose, sized } from "./textures"
 
 export type { FontSpec }
 
@@ -151,6 +151,8 @@ export function mount(desk: HTMLElement, opts: MountOptions) {
       sfx.settle()
       loaded = true
       machine.classList.add("cp-loaded")
+      // The slip is gone from sight, so the keyboard goes on from the start key.
+      if ((orig.getRootNode() as ShadowRoot).activeElement === orig) startBtn.focus({ preventScroll: true })
       orig.classList.add("cp-inside")
       orig.classList.remove("cp-lifted")
       orig.setAttribute("aria-label", `The ${opts.label.toLowerCase()} is in the copier`)
@@ -274,15 +276,14 @@ export function mount(desk: HTMLElement, opts: MountOptions) {
   cleanups.push(display.watch(desk))
 
   // Drag the slip (or click it) onto the glass.
-  type SlipDrag = { sx: number; sy: number; x: number; y: number; k: number; moved: boolean }
+  type SlipDrag = { sx: number; sy: number; x0: number; y0: number; x: number; y: number; k: number; moved: boolean }
   let drag: SlipDrag | null = null
   on(orig, "pointerdown", (e: PointerEvent) => {
     if (loaded || busy) return
     e.preventDefault()
     orig.setPointerCapture(e.pointerId)
     wake()
-    orig.getAnimations().forEach((a) => a.cancel())
-    drag = { sx: e.clientX, sy: e.clientY, x: REST.x, y: REST.y, k: deskScale(), moved: false }
+    drag = { sx: e.clientX, sy: e.clientY, x0: REST.x, y0: REST.y, x: REST.x, y: REST.y, k: deskScale(), moved: false }
   })
   on(orig, "pointermove", (e: PointerEvent) => {
     if (!drag) return
@@ -291,21 +292,28 @@ export function mount(desk: HTMLElement, opts: MountOptions) {
     if (!drag.moved && Math.hypot(dx, dy) > 4) {
       drag.moved = true
       orig.classList.add("cp-lifted")
+      // Taken wherever it is, also on its way back to the desk, and lifted from there.
+      const now = pose(orig)
+      orig.getAnimations().forEach((a) => a.cancel())
+      drag.x0 = now.x - dx
+      drag.y0 = now.y - dy
+      if (!reduce()) orig.animate([{ transform: `rotate(${now.r - REST.r * 0.4}deg) scale(${1 / 1.03})` }, { transform: "none" }], { duration: 180, easing: "cubic-bezier(.23,1,.32,1)", composite: "add" })
       sfx.paper()
     }
     if (!drag.moved) return
-    drag.x = REST.x + dx
-    drag.y = REST.y + dy
+    drag.x = drag.x0 + dx
+    drag.y = drag.y0 + dy
     orig.style.transform = place(drag.x, drag.y, REST.r * 0.4, "scale(1.03)")
     setLid(drag.y + SH > MY - 30) // The lid lifts as the sheet comes near.
     show(lidOpen && overGlass(drag.x, drag.y) ? "DROP" : "PLACE ORIGINAL")
   })
-  const release = () => {
+  const release = (e: PointerEvent) => {
     if (!drag) return
     const done = drag
     drag = null
-    if (!done.moved) return load(REST.x, REST.y, REST.r)
-    if (overGlass(done.x, done.y)) return load(done.x, done.y, REST.r * 0.4, 1.03)
+    const dropped = e.type === "pointerup" // not when the browser took the touch back
+    if (!done.moved) return dropped ? load(REST.x, REST.y, REST.r) : undefined
+    if (dropped && overGlass(done.x, done.y)) return load(done.x, done.y, REST.r * 0.4, 1.03)
     // Dropped off the glass, it goes back to its spot on the desk.
     orig.classList.remove("cp-lifted")
     sfx.settle()
@@ -319,7 +327,8 @@ export function mount(desk: HTMLElement, opts: MountOptions) {
   on(orig, "click", (e: MouseEvent) => {
     if (e.detail === 0 && !loaded && !busy) load(REST.x, REST.y, REST.r) // A keyboard click has no detail.
   })
-  on(startBtn, "click", () => {
+  // The whole ring round the key presses it: the key alone is small for a finger.
+  on(startBtn.parentElement!, "click", () => {
     wake()
     if (busy) return
     if (!loaded) return load(REST.x, REST.y, REST.r) // The sheet is still on the desk, so feed it in, then copy.

@@ -1,6 +1,6 @@
 # Phone Input
 
-For a delivery step, a booking or a sign-up form that needs a phone number. Type +48, paste a whole number or pick a country, and the old flag is drawn in while the new one comes out waving, then lies flat. The field spaces the number the way its country writes it, says in plain words what's missing, catches a landline when you need a mobile, and gives your form one clean number like +48512345678.
+For a delivery step, a booking or a sign-up form that needs a phone number. The country’s own pattern stands in the field and every figure falls into its place. Type +48, paste a whole number or pick a country, and the old flag is drawn in while the new one comes out waving. To pick one, the card itself becomes the list, and a bar of ink, as wide as the field, flows from country to country after your hand. The field says in plain words what’s missing, catches a landline when you need a mobile, and gives your form one clean number like +48512345678.
 
 ![What it looks like](preview.webp)
 

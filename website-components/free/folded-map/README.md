@@ -1,6 +1,6 @@
 # Folded Map
 
-The cover has your name, whether you're open right now and your address. Press it and it unfolds panel by panel over the page: the cover peels from its corner, the rest of the sheet follows, and the last fold flutters as it settles. Or take the cover by its edge and open it yourself. The map is printed from the real streets around your door, with a pen ring around your building. Tap where you are and a blue pen draws the walk along the streets, then writes the minutes next to it; drag, and the route follows your hand. Directions opens Google or Apple Maps with that walk already filled in. It folds back with the ink still on it. The streets come from one small file on your own site, so no map service is loaded and there's nothing to consent to.
+The cover has your name, whether you’re open right now and your address. Press it and it unfolds panel by panel over the page: the cover peels from its corner, the rest of the sheet follows, and the last fold flutters as it settles. Or take the cover by its edge and open it yourself. The map is printed from the real streets around your door, with a pen ring around your building. Tap where you are and a blue pen draws the walk along the streets, then writes the minutes next to it; drag, and the route follows your hand. Directions opens Google or Apple Maps with that walk already filled in. It folds back with the ink still on it. The streets come from one small file on your own site, so no map service is loaded and there’s nothing to consent to.
 
 ![What it looks like](preview.webp)
 
@@ -24,7 +24,7 @@ Or copy this folder into your project: the files only import each other. Every s
 ## Use it
 
 ```tsx
-// once, with your door's latitude and longitude:
+// once, with your door’s latitude and longitude:
 // node src/components/clickworks/folded-map/tools/streets.mjs 50.8205,-0.1372 public/folded-map.json
 
 import { FoldedMap } from "@/components/clickworks/folded-map/react/FoldedMap"

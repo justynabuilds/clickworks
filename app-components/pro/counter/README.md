@@ -1,6 +1,6 @@
 # Counter
 
-For counting things by hand: lengths swum, people through the door, birds on the feeder. Press the big key and the wheels roll to the next number, carrying over the way an old counter does. Roll any wheel with your finger to set it, or go back to zero and undo it.
+For counting things by hand: people through a door, cups sold, laps, stitches. Tap the big number to count one. Pull it up or down and it runs, faster the further you pull; pull back and everything you added goes again. The hours of the day stand under it as bars: this hour is the dark one, and every count wells up in it like ink.
 
 ![What it looks like](preview.webp)
 

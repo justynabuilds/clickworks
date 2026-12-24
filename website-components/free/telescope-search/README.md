@@ -1,6 +1,6 @@
 # Telescope Search
 
-At rest it's a short polished tube: Search and a / keycap sit on a white tube that peeks out of two satin-ringed collars and a round eyepiece. Click it, or press / or ⌘K, and the long tube slides out first, then the collars follow and settle on their stop. Type, and one sheet of results grows down from under the field, each row fading in as the edge reaches it, with a sunk highlight that glides to the row Enter will open. Matching ignores case and accents and puts titles that start with the query first.
+At rest it’s a short polished tube: Search and a / keycap sit on a white tube that peeks out of two satin-ringed collars and a round eyepiece. Click it, or press / or ⌘K, and the long tube slides out first, then the collars follow and settle on their stop. Type, and one sheet of results grows down from under the field, each row fading in as the edge reaches it, with a sunk highlight that glides to the row Enter will open. Matching ignores case and accents and puts titles that start with the query first.
 
 ![What it looks like](preview.webp)
 
