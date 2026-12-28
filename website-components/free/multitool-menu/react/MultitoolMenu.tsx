@@ -164,7 +164,7 @@ ${scope} .cwmt-list{inset:auto;top:calc(100% + 8px);right:0;display:grid;gap:2px
 ${scope}[data-side=right] .cwmt-list{right:auto;left:0;transform-origin:top left}
 ${scope}[data-open] .cwmt-list{opacity:1;transform:none;visibility:visible;transition:opacity ${T(0.22)} ${OUT},transform ${T(0.22)} ${GLIDE}}
 ${scope} .cwmt-plate{position:relative;inset:auto;width:auto;height:auto;transform:none}
-${scope} .cwmt-face{position:relative;inset:auto;width:auto;border-radius:var(--r2);font-size:14px}
+${scope} .cwmt-face{pointer-events:auto;position:relative;inset:auto;width:auto;border-radius:var(--r2);font-size:14px}
 ${scope} .cwmt-face::before{content:none}
 ${scope} .cwmt-blade{position:relative;inset:auto;min-height:40px;padding:8px 12px;gap:12px;border:0;background:none;box-shadow:none;justify-content:flex-start;transform:none}
 ${scope} .cwmt-lit{background:var(--_hover);box-shadow:var(--sunk);opacity:0;transition:opacity ${T(0.28)} ${HOVER}}
@@ -223,12 +223,14 @@ const CSS = `${guard("cwmt")}
   --d3:inset 0 1px 0 var(--_rim),0 0 0 .5px var(--_edge),var(--_drop);
   --sunk:inset 0 1px 1.5px rgb(var(--_shadow) / calc(.09 * var(--_k))),inset 0 0 0 1px color-mix(in oklab,var(--_ink) 3%,transparent),0 1px 0 var(--_rim);
   /* From the spring's progress --p: how far the plates have slid out of the key, how much shadow they cast,
-     and how far they have turned. Sliding comes first, turning follows. */
-  --_ext-left:clamp(0,calc(1 - var(--p,0) / .4),1);
+     and how far they have turned. The two overlap, so it reads as one turn. --_words: a
+     link's words come up as its blade clears the one above, so no letter is ever cut. */
+  --_ext-left:clamp(0,calc(1 - var(--p,0) / .62),1);
   --_ext:calc(1 - var(--_ext-left) * var(--_ext-left) * 1.15 / (var(--_ext-left) + .15));
   --_shadow-in:clamp(0,calc((var(--p,0) - .12) / .3),1);
-  --_swing-raw:clamp(0,calc((var(--p,0) - .15) / .85),1.5);
+  --_swing-raw:clamp(0,calc((var(--p,0) - .12) / .88),1.5);
   --_swing:calc(var(--_swing-raw) * var(--_swing-raw) * 1.15 / (var(--_swing-raw) + .15));
+  --_words:clamp(0,calc((var(--_swing) - .66) / .3),1);
   --_len:min(var(--_length,252px),100cqw);
   container:cwmt / inline-size;contain-intrinsic-inline-size:240px;display:flex;justify-content:flex-end;min-width:0;color:var(--_ink);text-align:start;font-family:inherit;-webkit-font-smoothing:antialiased}
 .cwmt[data-side=right]{justify-content:flex-start}
@@ -256,14 +258,14 @@ const CSS = `${guard("cwmt")}
 .cwmt .cwmt-plate{position:absolute;top:1px;right:0;width:var(--_len);height:38px;margin:0;padding:0;max-width:none;list-style:none;z-index:var(--z);transform-origin:calc(100% - 19px) 50%;transform:rotate(calc(var(--a) * var(--_swing) * -1deg))}
 .cwmt[data-side=right] .cwmt-plate{right:auto;left:0;transform-origin:19px 50%;transform:rotate(calc(var(--a) * var(--_swing) * 1deg))}
 .cwmt:not([data-open]):not([data-moving]) .cwmt-plate{visibility:hidden}
-/* The link itself stands still: it is only the place that answers the pointer, a blade long and as wide as its share of
-   the fan, so a blade that slides out never moves away from under the hand. */
+/* The link itself stands still: it is only the place that answers the pointer, as wide as its share of the fan, from where the
+   blades are far enough apart to be told from each other, so a blade that slides out never moves away from under the hand. */
 .cwmt .cwmt-face{appearance:none;margin:0;padding:0;border:0;background:none;box-shadow:none;position:absolute;top:0;bottom:0;right:0;width:calc(38px + (var(--_len) - 38px) * var(--_ext));max-width:none;display:block;border-radius:999px;
   font:inherit;font-size:15px;font-weight:500;line-height:20px;letter-spacing:-.005em;text-align:start;white-space:nowrap;color:var(--_label);text-decoration:none;cursor:pointer;outline:none;pointer-events:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;transition:none}
 .cwmt[data-side=right] .cwmt-face{right:auto;left:0}
-.cwmt[data-open] .cwmt-face{pointer-events:auto}
-.cwmt-face::before{content:"";position:absolute;right:19px;left:0;top:50%;height:calc((var(--_len) - 19px) * var(--w,0) * 2);transform:translateY(-50%);clip-path:polygon(100% 50%,0 0,0 100%)}
-.cwmt[data-side=right] .cwmt-face::before{right:0;left:19px;clip-path:polygon(0 50%,100% 0,100% 100%)}
+.cwmt[data-open] .cwmt-face::before{pointer-events:auto}
+.cwmt-face::before{content:"";position:absolute;right:19px;left:0;top:50%;height:calc((var(--_len) - 19px) * var(--w,0) * 2);transform:translateY(-50%);--_in:calc(64px / (var(--_len) - 19px));clip-path:polygon(calc(100% - 100% * var(--_in)) calc(50% - 50% * var(--_in)),0 0,0 100%,calc(100% - 100% * var(--_in)) calc(50% + 50% * var(--_in)))}
+.cwmt[data-side=right] .cwmt-face::before{right:0;left:19px;clip-path:polygon(calc(100% * var(--_in)) calc(50% - 50% * var(--_in)),100% 0,100% 100%,calc(100% * var(--_in)) calc(50% + 50% * var(--_in)))}
 .cwmt-blade{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 20px;overflow:hidden;border-radius:inherit;
   /* --_hl, how far the blade is pulled out, and --_dim, how quiet its label is, come from two springs of its own. */
   --_hl:0;--_dim:0;transform:translateX(calc(var(--_hl) * -8px));
@@ -278,7 +280,7 @@ const CSS = `${guard("cwmt")}
 .cwmt-blade::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 3px var(--_ring);transition:opacity ${T(0.12)} ${OUT}}
 .cwmt-face:focus-visible .cwmt-blade::after{opacity:1}
 .cwmt-lit{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--_hl);background:linear-gradient(180deg,var(--_plateLit),color-mix(in oklab,var(--_plateLit),var(--_plate) 15%));box-shadow:inset 0 1px 0 var(--_rim)}
-.cwmt-ic,.cwmt-tx,.cwmt-cur{opacity:calc(1 - var(--_dim) * .55)}
+.cwmt-ic,.cwmt-tx,.cwmt-cur{opacity:calc(var(--_words) * (1 - var(--_dim) * .55))}
 .cwmt-ic{position:relative;display:grid;place-items:center;flex:none;width:15px;height:15px;color:var(--_icon)}
 .cwmt-ic>svg{width:15px;height:15px}
 .cwmt-tx{position:relative;display:grid;min-width:0;max-width:calc(var(--_len) - 80px)}
@@ -643,7 +645,7 @@ export function MultitoolMenu({
       data-open={isOpen || undefined}
       style={lookStyle(
         { colors, darkColors, radius, controlRadius, padding, font, shadow, finish, speed },
-        { "--p": startProgress, "--w": count > 1 ? Math.tan((Math.min(12, step / 2) * Math.PI) / 180).toFixed(4) : 0, "--_length": px(length), "--_list-width": px(listWidth), ...style } as CSSProperties,
+        { "--p": startProgress, "--w": count > 1 ? Math.tan((Math.min(12, step / 2) * Math.PI) / 180).toFixed(4) : 0.12, "--_length": px(length), "--_list-width": px(listWidth), ...style } as CSSProperties,
       )}
       onKeyDown={(e) => {
         if (e.key === "Escape" && isOpen) close(true)
@@ -666,6 +668,11 @@ export function MultitoolMenu({
           className="cwmt-key"
           aria-expanded={isOpen}
           aria-controls={`${id}-l`}
+          onPointerEnter={() => {
+            clearTimeout(leaveTimer.current)
+            reach(-1)
+            setHot(-1)
+          }}
           onPointerDown={(e) => (inputKind.current = e.pointerType)}
           onKeyDown={onToggleKey}
           onClick={() => {
