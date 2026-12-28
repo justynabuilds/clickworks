@@ -454,7 +454,7 @@ export function SquashLink({
       onFocus={(e) => e.currentTarget.matches(":focus-visible") && squash.current?.focus()}
       onClick={onClick}
     >
-      <style href="cwsq-css" precedence="medium">
+      <style {...{ href: "cwsq-css", precedence: "medium" }}>
         {CSS}
       </style>
       <Letters text={text} />

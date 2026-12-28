@@ -93,15 +93,27 @@ export class Print {
   shop: Point
   private names: Box[] = []
 
+  private city: City
+  readonly g: Plan
+  readonly look: Look
+  private family: string
+  readonly K: number
+  private words: Words
   constructor(
-    private city: City,
-    readonly g: Plan,
-    readonly look: Look,
-    private family: string,
+    city: City,
+    g: Plan,
+    look: Look,
+    family: string,
     /** Picture px per sheet px. */
-    readonly K: number,
-    private words: Words,
+    K: number,
+    words: Words,
   ) {
+    this.city = city
+    this.g = g
+    this.look = look
+    this.family = family
+    this.K = K
+    this.words = words
     this.shop = this.toSheet(city.shop)
     this.hoop = ring(this.shop[0], this.shop[1], this.reach)
     this.front = this.drawFront()

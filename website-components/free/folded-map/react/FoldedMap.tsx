@@ -492,7 +492,7 @@ export function FoldedMap({
 
   return (
     <div ref={root} className={className ? `cwfmp ${className}` : "cwfmp"} data-theme={theme} data-state="folded" data-lost={lost || undefined} style={lookStyle({ colors, darkColors, size, radius, font, speed }, style)}>
-      <style href="clickworks-folded-map" precedence="medium">
+      <style {...{ href: "clickworks-folded-map", precedence: "medium" }}>
         {CSS}
       </style>
       <div ref={slot} className="cwfmp-slot">

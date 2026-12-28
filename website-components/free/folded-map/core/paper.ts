@@ -69,7 +69,9 @@ export class Paper {
   private W: Float32Array
   private E: Float32Array
 
-  constructor(private g: Plan) {
+  private g: Plan
+  constructor(g: Plan) {
+    this.g = g
     const { cols, rows } = g
     const nx = (this.nx = cols * NU)
     const ny = (this.ny = rows * NV)

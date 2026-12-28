@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
-import { Ball, clamp, crinkle, ear, mix, scaleOf, smoothed, tap, tickPaper, tip, wakePaper } from "../core/crumple"
+import { Ball, clamp, crinkle, ear, mix, scaleOf, smoothed, tap, tickPaper, tip, warm } from "../core/crumple"
 
 // A cookie notice on a sheet of paper. It never blocks the page, and no is as easy as yes: two buttons, one size.
 // Whichever is pressed, the note is squeezed into a ball with its own words on it, drops and rolls off the page. The
@@ -105,7 +105,7 @@ export interface CookieNoteProps {
   edge?: boolean
   /** How it leaves: "crumple" into a ball that rolls off the page, "rise" back the way it came, or "fade". */
   motion?: "crumple" | "rise" | "fade"
-  /** Quiet sounds: dry paper as it crumples, a soft tap as it lands, a pencil tick on the boxes. */
+  /** Taps as the note is squeezed, one as it lands, and one for each box. Hover stays silent. */
   sound?: boolean
   /** Motion speed: 1 default, 2 twice as fast, 0.5 half as fast, 0 no motion. */
   speed?: number
@@ -302,6 +302,7 @@ const CSS = `${guard("cwcc")}
 @container (max-width:340px){.cwcc-card{--_s:var(--_p,20px)}.cwcc[data-position=inline][data-phase=gone] .cwcc-again{left:var(--_p,20px)}}
 
 .cwcc :is(.cwcc-btn,.cwcc-box input,.cwcc-foot button,.cwcc-foot a,.cwcc-again button):focus-visible{outline-color:var(--_focus)}
+.cwcc .cwcc-foot button:focus-visible{outline-color:transparent}:root:not([data-cw-hand]) .cwcc-foot button:focus-visible>span:not([aria-hidden=true]){border-radius:4px;outline:2px solid var(--_focus);outline-offset:4px}
 :root[data-cw-hand] .cwcc :is(.cwcc-btn,.cwcc-box input,.cwcc-foot button,.cwcc-foot a,.cwcc-again button){outline-color:transparent}
 @media (prefers-reduced-motion:reduce){.cwcc .cwcc-lay{translate:none!important;scale:none!important}.cwcc :is(.cwcc-btn,.cwcc-box input){scale:none!important}.cwcc-box path{transition:none!important}}
 @media (forced-colors:active){.cwcc-card{border:1px solid CanvasText}.cwcc .cwcc-btn{border:1px solid ButtonText}.cwcc .cwcc-box input{border:1px solid ButtonText;box-shadow:none}.cwcc .cwcc-box input:checked{background:Highlight;forced-color-adjust:none}}
@@ -800,7 +801,7 @@ export function CookieNote({
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (sound && e.key !== "Escape") wakePaper()
+    if (sound && e.key !== "Escape") warm()
     if (e.key === "Enter" || e.key === " ") instant(true)
     if (e.key !== "Escape" || !open || phase !== "shown") return
     e.stopPropagation()
@@ -846,7 +847,7 @@ export function CookieNote({
       data-motion={motion === "fade" ? "fade" : undefined}
       onPointerDown={(e) => {
         instant(false)
-        if (sound && e.target instanceof Element && e.target.closest("button,label")) wakePaper()
+        if (sound && e.target instanceof Element && e.target.closest("button,label")) warm()
       }}
       onPointerEnter={() => instant(false)}
       onPointerMove={near}
@@ -855,7 +856,7 @@ export function CookieNote({
     >
       {/* The styles ship with the markup, so the note never shows one unstyled frame.
           React 19 lifts this into the head once; React 18 and Preact keep it inline. */}
-      <style href="cwcc-css" precedence="medium">
+      <style {...{ href: "cwcc-css", precedence: "medium" }}>
         {CSS}
       </style>
       {mounted ? (

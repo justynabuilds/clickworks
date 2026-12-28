@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 
 // A newsletter signup you post by hand: the address is written on a card, and Send (or dragging the card
 // down) posts it through a letterbox slot. The motion is a few hand-rolled springs written straight to the
-// card and flap, and the sounds are synthesised, so there are no dependencies or audio files.
+// card and flap, and the sounds are made live, so there are no dependencies or audio files.
 
 export interface MailSlotColors {
   /** The page the plate sits on. */
@@ -81,7 +81,7 @@ export interface MailSlotProps {
   action?: string
   /** Drag the card into the slot to send. Off: Send and Enter only. */
   drag?: boolean
-  /** Synthesised paper and flap sounds. Plays after the visitor's first press. */
+  /** A tap as the card meets the slot, light ones while it slides through, and a firm one as the flap shuts. */
   sound?: boolean
   /** Small vibrations on phones that have them. */
   haptics?: boolean
@@ -137,129 +137,103 @@ function step(s: Spring, to: number, k: number, c: number, dt: number) {
   return Math.abs(s.x - to) < 0.02 && Math.abs(s.v) < 0.02
 }
 
-// Sound. The audio context is created on the first press, as browsers require, with one shared buffer of
-// white noise that every effect filters into its own sound.
-let ac: AudioContext | null = null
-let buf: AudioBuffer | null = null
-function audio(on: boolean) {
-  if (!on || typeof window === "undefined") return null
+// Sound: one short, warm, round tone, made live with Web Audio, the same in every Clickworks component. What happens is
+// told by when the taps fall, how firm they are and how close together. Nothing plays before a real press.
+let audio: AudioContext | null = null
+
+const voice = { out: null as GainNode | null, due: [] as number[], tired: 0 }
+
+/** Gets the sound ready. Only ever from a real press, or once there has been one. */
+const warm = () => {
+  const AC = window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!AC) return
   try {
-    if (!ac) {
-      const AC = window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-      if (!AC) return null
-      ac = new AC()
-      buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
-      const d = buf.getChannelData(0)
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    }
-    if (ac.state === "suspended") void ac.resume().catch(() => {})
-    return ac
+    audio ??= new AC()
   } catch {
-    return null
+    return
+  }
+  if (audio.state !== "running") void audio.resume().catch(() => {})
+  if (voice.out) return
+  voice.out = audio.createGain()
+  voice.out.gain.value = 0.48
+  voice.out.connect(audio.destination)
+}
+
+// How a tap dies away: quick at first, then a long, smooth settle.
+const DYING = Array.from({ length: 128 }, (_, i) => {
+  let a = 0,
+    b = 1
+  for (let n = 0; n < 24; n++) {
+    const t = (a + b) / 2
+    if (((1.6 * t - 1.2) * t + 0.6) * t < i / 127) a = t
+    else b = t
+  }
+  return i === 127 ? 0 : (1 - (3 - 2 * a) * a * a) ** 2.2
+})
+
+/** One tap. w: how firm, 0 to 1. at: seconds from now. pan: left to right, -1 to 1. out: letting go. dull: it can't, or it's wrong. */
+type Tap = { w: number; at?: number; pan?: number; out?: boolean; dull?: boolean }
+
+const bead = ({ w: firm, at = 0, pan = 0, out, dull }: Tap) => {
+  if (!audio || !voice.out) return
+  const t = audio.currentTime + 0.003 + at,
+    w = Math.min(1, Math.max(0, firm)) * (out ? 0.62 : 1),
+    close = w > 0.58 || dull ? 0.03 : 0.05
+  // closer together than this they melt into a buzz, so a fast pull skips some; a firm one gets through
+  if (voice.due.some((d) => Math.abs(t - d) < close)) return
+  // many in a row step back, so a long pull stays pleasant
+  voice.tired *= Math.exp(-Math.max(0, t - Math.max(-9, ...voice.due)) / 0.5)
+  const loud = (0.1 + 0.33 * w) * (0.95 + Math.random() * 0.1) * (1 - 0.45 * Math.min(1, voice.tired / 6) * (1 - w)),
+    long = 0.082 * (dull ? 0.7 : 0.8 + 0.5 * w),
+    up = t + (out ? 0.009 : 0.004),
+    soft = audio.createBiquadFilter(),
+    side = audio.createStereoPanner()
+  voice.tired = Math.min(6, voice.tired + 1)
+  voice.due = [...voice.due.slice(-11), t]
+  soft.type = "lowpass"
+  // firmer is a little brighter too, the way a real touch is
+  soft.frequency.value = 950 * (dull ? 0.7 : 0.8 + 0.4 * w)
+  soft.Q.value = 0.5
+  side.pan.value = Math.min(1, Math.max(-1, pan)) * 0.3
+  soft.connect(side).connect(voice.out)
+  for (const [times, much, share] of [
+    [1, 1, 1],
+    [2, 0.12, 0.5],
+    [3, 0.03, 0.5],
+  ]) {
+    const o = audio.createOscillator(),
+      g = audio.createGain()
+    o.frequency.value = 415 * times
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(loud * much, up)
+    g.gain.setValueCurveAtTime(Float32Array.from(DYING, (y) => y * loud * much), up, long * share)
+    o.connect(g).connect(soft)
+    o.start(t)
+    o.stop(up + long * share + 0.02)
   }
 }
-function noise(a: AudioContext, { dur = 0.05, f = 2000, q = 1, gain = 0.2, attack = 0.002 }) {
-  const s = a.createBufferSource()
-  s.buffer = buf
-  const bp = a.createBiquadFilter()
-  bp.type = "bandpass"
-  bp.frequency.value = f
-  bp.Q.value = q
-  const g = a.createGain()
-  const t0 = a.currentTime
-  g.gain.setValueAtTime(0.0001, t0)
-  g.gain.exponentialRampToValueAtTime(gain, t0 + attack)
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
-  s.connect(bp).connect(g).connect(a.destination)
-  s.start(t0, Math.random())
-  s.stop(t0 + dur + 0.02)
+
+const flowing = { last: 0, left: 1 }
+
+/** Something on the move, called on every frame: taps that come closer and firmer as it fills. */
+const flow = (speed: number, full: number, loud = 1, pan = 0) => {
+  if (!audio || speed < 0.015) return
+  const now = audio.currentTime,
+    f = Math.min(1, Math.max(0, full))
+  if (now - flowing.last > 0.15) flowing.left = 1
+  else flowing.left -= Math.min(0.05, now - flowing.last) * (4 + 5 * Math.min(1, speed) + 6 * f)
+  flowing.last = now
+  // the last moment belongs to the landing
+  if (flowing.left > 0 || f > 0.92) return
+  flowing.left += 1
+  bead({ w: (0.05 + 0.4 * f) * loud, pan })
 }
-function tone(a: AudioContext, { f = 1200, to = 0, dur = 0.04, gain = 0.04, type = "triangle" as OscillatorType }) {
-  const o = a.createOscillator()
-  o.type = type
-  const g = a.createGain()
-  const t0 = a.currentTime
-  o.frequency.setValueAtTime(f, t0)
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur)
-  g.gain.setValueAtTime(0.0001, t0)
-  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.003)
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
-  o.connect(g).connect(a.destination)
-  o.start(t0)
-  o.stop(t0 + dur + 0.02)
-}
+
 const sfx = {
-  touch(on: boolean) {
-    const a = audio(on)
-    if (!a) return
-    noise(a, { dur: 0.04, f: 1500, q: 1.6, gain: 0.07 })
-    tone(a, { f: 900, dur: 0.03, gain: 0.015 })
-  },
-  clack(on: boolean, k: number) {
-    const a = audio(on)
-    if (!a) return
-    const g = clamp(k, 0, 1)
-    noise(a, { dur: 0.035, f: 3200, q: 2.2, gain: 0.3 * g })
-    tone(a, { f: 1550, dur: 0.05, gain: 0.035 * g })
-    tone(a, { f: 180, to: 85, dur: 0.09, gain: 0.13 * g, type: "sine" })
-  },
-  bounce(on: boolean) {
-    const a = audio(on)
-    if (!a) return
-    tone(a, { f: 150, to: 70, dur: 0.12, gain: 0.14, type: "sine" })
-    noise(a, { dur: 0.05, f: 900, q: 1, gain: 0.06 })
-  },
-  pop(on: boolean) {
-    const a = audio(on)
-    if (!a) return
-    noise(a, { dur: 0.09, f: 1200, q: 0.8, gain: 0.09, attack: 0.01 })
-    tone(a, { f: 260, to: 140, dur: 0.1, gain: 0.06, type: "sine" })
-  },
-}
-// Paper friction: one looping noise whose level follows the card's speed through the slot.
-function friction() {
-  let src: AudioBufferSourceNode | null = null
-  let g: GainNode | null = null
-  let bp: BiquadFilterNode | null = null
-  return {
-    set(level: number, on: boolean) {
-      if (!ac || !on) {
-        if (g && ac) g.gain.setTargetAtTime(0, ac.currentTime, 0.03)
-        return
-      }
-      if (!src && level > 0.002) {
-        src = ac.createBufferSource()
-        src.buffer = buf
-        src.loop = true
-        bp = ac.createBiquadFilter()
-        bp.type = "bandpass"
-        bp.frequency.value = 1800
-        bp.Q.value = 0.7
-        g = ac.createGain()
-        g.gain.value = 0
-        src.connect(bp).connect(g).connect(ac.destination)
-        src.start()
-      }
-      if (g && bp) {
-        g.gain.setTargetAtTime(Math.min(level, 0.09), ac.currentTime, 0.025)
-        bp.frequency.setTargetAtTime(1500 + level * 9000, ac.currentTime, 0.05)
-      }
-    },
-    stop() {
-      if (src && g && ac) {
-        const s = src
-        g.gain.setTargetAtTime(0, ac.currentTime, 0.03)
-        setTimeout(() => {
-          try {
-            s.stop()
-          } catch {
-            /* already stopped */
-          }
-        }, 200)
-      }
-      src = g = bp = null
-    },
-  }
+  touch: (on: boolean) => on && bead({ w: 0.28 }),
+  clack: (on: boolean, k: number) => on && bead({ w: 0.24 + 0.52 * clamp(k, 0, 1) }),
+  bounce: (on: boolean) => on && bead({ w: 0.56, dull: true }),
+  pop: (on: boolean) => on && bead({ w: 0.5, out: true }),
 }
 function buzz(on: boolean, p: number | number[]) {
   if (!on) return
@@ -665,7 +639,6 @@ export function MailSlot({
       )
       timers.add(t)
     }
-    const rustle = friction()
     const ro = new ResizeObserver(() => (H = cardEl.offsetHeight))
     ro.observe(cardEl)
 
@@ -703,11 +676,10 @@ export function MailSlot({
         sfx.touch(opts().sound)
       }
       if (!inSlot && y.x <= 0) touched = false
-      rustle.set(inSlot ? (Math.abs(y.v) / 1800) * 0.09 : 0, opts().sound)
+      if (inSlot && opts().sound) flow(Math.abs(y.v) / 1800, clamp(y.x / H, 0, 1), 0.7)
       render()
       if (rest && !dragging) {
         raf = 0
-        rustle.stop()
       } else raf = requestAnimationFrame(tick)
     }
     const kick = () => {
@@ -769,7 +741,7 @@ export function MailSlot({
     }
     const submit = async () => {
       if (busy) return
-      audio(opts().sound)
+      if (opts().sound) warm()
       const value = field.value.trim()
       if (!value || !field.validity.valid || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return bounce(value ? "invalid" : "empty")
       busy = true
@@ -820,7 +792,7 @@ export function MailSlot({
       viaKeys = false
       if (!opts().drag || busy || e.button > 0) return
       if ((e.target as HTMLElement).closest("input, button, a")) return
-      audio(opts().sound)
+      if (opts().sound) warm()
       // taken wherever it is, also on its way back
       grip = { sx: e.clientX, sy: e.clientY, y0: y.x < 0 ? y.x / 0.22 : y.x / 0.92, ly: y.x, lt: performance.now(), vy: 0, ours: y.x > 2 }
       dragging = true
@@ -885,7 +857,6 @@ export function MailSlot({
     return () => {
       alive = false
       if (raf) cancelAnimationFrame(raf)
-      rustle.stop()
       ro.disconnect()
       timers.forEach((t) => clearTimeout(t))
       field.removeEventListener("input", onInput)
@@ -950,7 +921,7 @@ export function MailSlot({
     >
       {/* The styles ship with the markup, so a server-rendered page never shows one unstyled frame.
           React 19 lifts this into the head once; React 18 and Preact keep it inline. */}
-      <style href="cwms-css" precedence="medium">
+      <style {...{ href: "cwms-css", precedence: "medium" }}>
         {CSS}
       </style>
       <div ref={scaler} style={fit ? { position: "absolute", left: 0, top: 0, width: MIN_WIDTH, transform: `scale(${fit.s})`, transformOrigin: "0 0" } : undefined}>

@@ -1,6 +1,84 @@
-// Synthesized foley and phone haptics. Everything is generated with the Web Audio API (no files):
-// filtered noise for paper, lid and motor, a sawtooth hum for the scan, two square-wave beeps when copied.
-// The audio context starts on the first gesture, as browsers require.
+// Sound: one short, warm, round tone, made live with Web Audio, the same in every Clickworks component. What happens is
+// told by when the taps fall, how firm they are and how close together. Nothing plays before a real press.
+let audio: AudioContext | null = null
+
+const voice = { out: null as GainNode | null, due: [] as number[], tired: 0 }
+
+/** Gets the sound ready. Only ever from a real press, or once there has been one. */
+const warm = () => {
+  const AC = window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!AC) return
+  try {
+    audio ??= new AC()
+  } catch {
+    return
+  }
+  if (audio.state !== "running") void audio.resume().catch(() => {})
+  if (voice.out) return
+  voice.out = audio.createGain()
+  voice.out.gain.value = 0.48
+  voice.out.connect(audio.destination)
+}
+
+// How a tap dies away: quick at first, then a long, smooth settle.
+const DYING = Array.from({ length: 128 }, (_, i) => {
+  let a = 0,
+    b = 1
+  for (let n = 0; n < 24; n++) {
+    const t = (a + b) / 2
+    if (((1.6 * t - 1.2) * t + 0.6) * t < i / 127) a = t
+    else b = t
+  }
+  return i === 127 ? 0 : (1 - (3 - 2 * a) * a * a) ** 2.2
+})
+
+/** One tap. w: how firm, 0 to 1. at: seconds from now. pan: left to right, -1 to 1. out: letting go. dull: it can't, or it's wrong. */
+type Tap = { w: number; at?: number; pan?: number; out?: boolean; dull?: boolean }
+
+const bead = ({ w: firm, at = 0, pan = 0, out, dull }: Tap) => {
+  if (!audio || !voice.out) return
+  const t = audio.currentTime + 0.003 + at,
+    w = Math.min(1, Math.max(0, firm)) * (out ? 0.62 : 1),
+    close = w > 0.58 || dull ? 0.03 : 0.05
+  // closer together than this they melt into a buzz, so a fast pull skips some; a firm one gets through
+  if (voice.due.some((d) => Math.abs(t - d) < close)) return
+  // many in a row step back, so a long pull stays pleasant
+  voice.tired *= Math.exp(-Math.max(0, t - Math.max(-9, ...voice.due)) / 0.5)
+  const loud = (0.1 + 0.33 * w) * (0.95 + Math.random() * 0.1) * (1 - 0.45 * Math.min(1, voice.tired / 6) * (1 - w)),
+    long = 0.082 * (dull ? 0.7 : 0.8 + 0.5 * w),
+    up = t + (out ? 0.009 : 0.004),
+    soft = audio.createBiquadFilter(),
+    side = audio.createStereoPanner()
+  voice.tired = Math.min(6, voice.tired + 1)
+  voice.due = [...voice.due.slice(-11), t]
+  soft.type = "lowpass"
+  // firmer is a little brighter too, the way a real touch is
+  soft.frequency.value = 950 * (dull ? 0.7 : 0.8 + 0.4 * w)
+  soft.Q.value = 0.5
+  side.pan.value = Math.min(1, Math.max(-1, pan)) * 0.3
+  soft.connect(side).connect(voice.out)
+  for (const [times, much, share] of [
+    [1, 1, 1],
+    [2, 0.12, 0.5],
+    [3, 0.03, 0.5],
+  ]) {
+    const o = audio.createOscillator(),
+      g = audio.createGain()
+    o.frequency.value = 415 * times
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(loud * much, up)
+    g.gain.setValueCurveAtTime(Float32Array.from(DYING, (y) => y * loud * much), up, long * share)
+    o.connect(g).connect(soft)
+    o.start(t)
+    o.stop(up + long * share + 0.02)
+  }
+}
+
+/** It worked. */
+const done = () => {
+  bead({ w: 0.45 })
+  bead({ w: 0.78, at: 0.085 })
+}
 
 export type Sfx = {
   key: () => void
@@ -13,89 +91,16 @@ export type Sfx = {
   copied: () => void
 }
 
-type NoiseOpts = { type?: BiquadFilterType; f?: number; f2?: number; q?: number; gain?: number; attack?: number; hold?: number; dur?: number; delay?: number }
-
 export function createSound(opts: { enabled: () => boolean; haptics: () => boolean; later: (f: () => void, ms: number) => void }) {
-  let actx: AudioContext | null = null
-  let noiseBuf: AudioBuffer | null = null
-
-  /** Starts (or resumes) audio. Call it from a user gesture. Returns null when sound is off or unavailable. */
-  function wake() {
-    if (!opts.enabled()) return null
-    try {
-      if (!actx) {
-        actx = new (window.AudioContext || (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext!)()
-        noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate)
-        const samples = noiseBuf.getChannelData(0)
-        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
-      }
-      if (actx.state === "suspended") actx.resume().catch(() => {})
-      return actx
-    } catch {
-      return null
-    }
+  /** Starts (or resumes) the sound. Call it from a user gesture. */
+  const wake = () => {
+    if (opts.enabled()) warm()
   }
-
-  function noise({ type = "bandpass", f = 1000, f2 = 0, q: Q = 1, gain = 0.05, attack = 0.005, hold = 0, dur = 0.05, delay = 0 }: NoiseOpts) {
-    const a = wake()
-    if (!a || !noiseBuf) return
-    const t = a.currentTime + delay
-    const src = a.createBufferSource()
-    const filter = a.createBiquadFilter()
-    const amp = a.createGain()
-    src.buffer = noiseBuf
-    filter.type = type
-    filter.frequency.setValueAtTime(f, t)
-    if (f2) filter.frequency.exponentialRampToValueAtTime(f2, t + attack + hold + dur)
-    filter.Q.value = Q
-    amp.gain.setValueAtTime(0, t)
-    amp.gain.linearRampToValueAtTime(gain, t + attack)
-    amp.gain.setValueAtTime(gain, t + attack + hold)
-    amp.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + dur)
-    src.connect(filter).connect(amp).connect(a.destination)
-    src.start(t, Math.random())
-    src.stop(t + attack + hold + dur + 0.05)
+  const play = (make: () => void) => {
+    if (!opts.enabled()) return
+    warm()
+    make()
   }
-
-  function tone(f: number, dur: number, gain: number, delay = 0) {
-    const a = wake()
-    if (!a) return
-    const t = a.currentTime + delay
-    const osc = a.createOscillator()
-    const amp = a.createGain()
-    osc.type = "square"
-    osc.frequency.value = f
-    amp.gain.setValueAtTime(0, t)
-    amp.gain.linearRampToValueAtTime(gain, t + 0.005)
-    amp.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-    osc.connect(amp).connect(a.destination)
-    osc.start(t)
-    osc.stop(t + dur + 0.02)
-  }
-
-  function hum(dur: number) {
-    const a = wake()
-    if (!a) return
-    const t = a.currentTime
-    const osc = a.createOscillator()
-    const filter = a.createBiquadFilter()
-    const amp = a.createGain()
-    osc.type = "sawtooth"
-    osc.frequency.setValueAtTime(46, t)
-    osc.frequency.linearRampToValueAtTime(60, t + 0.25)
-    osc.frequency.setValueAtTime(60, t + dur - 0.2)
-    osc.frequency.linearRampToValueAtTime(42, t + dur)
-    filter.type = "lowpass"
-    filter.frequency.value = 240
-    amp.gain.setValueAtTime(0, t)
-    amp.gain.linearRampToValueAtTime(0.05, t + 0.15)
-    amp.gain.setValueAtTime(0.05, t + dur - 0.2)
-    amp.gain.linearRampToValueAtTime(0.0001, t + dur)
-    osc.connect(filter).connect(amp).connect(a.destination)
-    osc.start(t)
-    osc.stop(t + dur + 0.05)
-  }
-
   const buzz = (ms: number) => {
     if (!opts.haptics()) return
     try {
@@ -104,21 +109,19 @@ export function createSound(opts: { enabled: () => boolean; haptics: () => boole
   }
 
   const sfx: Sfx = {
-    key: () => { noise({ type: "lowpass", f: 800, gain: 0.09, dur: 0.05 }); noise({ f: 3000, q: 1.5, gain: 0.025, dur: 0.02 }); buzz(8) },
-    scan: (seconds) => { hum(seconds); noise({ f: 650, q: 0.7, gain: 0.016, attack: 0.15, hold: seconds - 0.35, dur: 0.2 }); noise({ type: "lowpass", f: 480, gain: 0.07, dur: 0.06, delay: seconds - 0.05 }) },
-    feed: () => { noise({ f: 1700, f2: 4000, q: 0.6, gain: 0.04, attack: 0.04, hold: 0.25, dur: 0.18 }); noise({ type: "lowpass", f: 1100, gain: 0.05, dur: 0.06, delay: 0.55 }) },
-    lidUp: () => { noise({ type: "lowpass", f: 600, gain: 0.05, dur: 0.05 }); noise({ f: 900, f2: 500, q: 0.6, gain: 0.015, attack: 0.1, dur: 0.3 }) },
-    lidDown: () => { noise({ f: 600, f2: 1400, q: 0.6, gain: 0.012, attack: 0.15, dur: 0.15 }); noise({ type: "lowpass", f: 380, gain: 0.12, dur: 0.09, delay: 0.42 }); opts.later(() => buzz(12), 420) },
-    paper: () => noise({ f: 2600, q: 0.8, gain: 0.025, dur: 0.08 }),
-    settle: () => { noise({ f: 1900, f2: 900, q: 0.7, gain: 0.03, attack: 0.02, dur: 0.16 }); buzz(6) },
-    copied: () => { tone(1568, 0.09, 0.035); tone(2093, 0.14, 0.03, 0.09); buzz(14) },
+    key: () => { play(() => bead({ w: 0.52 })); buzz(8) },
+    // the lamp crossing the glass: even, light taps, a little firmer towards the end
+    scan: (seconds) => play(() => {
+      const n = Math.max(1, Math.round(seconds / 0.16))
+      for (let i = 1; i < n; i++) bead({ w: 0.08 + 0.16 * (i / n), at: (i / n) * seconds, pan: (i / n) * 2 - 1 })
+    }),
+    feed: () => play(() => { [0.1, 0.14, 0.18].forEach((w, i) => bead({ w, at: 0.08 + i * 0.12 })); bead({ w: 0.44, at: 0.55 }) }),
+    lidUp: () => play(() => bead({ w: 0.44, out: true })),
+    lidDown: () => { play(() => bead({ w: 0.68, at: 0.42 })); opts.later(() => { if (opts.enabled()) buzz(12) }, 420) },
+    paper: () => play(() => bead({ w: 0.18 })),
+    settle: () => { play(() => bead({ w: 0.46 })); buzz(6) },
+    copied: () => { play(done); buzz(14) },
   }
 
-  function close() {
-    try {
-      void actx?.close().catch(() => {})
-    } catch {}
-  }
-
-  return { wake, sfx, close }
+  return { wake, sfx }
 }

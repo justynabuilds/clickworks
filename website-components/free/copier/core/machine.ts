@@ -340,6 +340,5 @@ export function mount(desk: HTMLElement, opts: MountOptions) {
 
   return () => {
     stopAll()
-    sound.close()
   }
 }

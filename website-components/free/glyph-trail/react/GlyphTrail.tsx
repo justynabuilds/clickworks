@@ -638,7 +638,7 @@ export function GlyphTrail({
   for (const [part, v] of Object.entries(darkColors ?? {})) if (v) vars[`--cwd-${part}`] = v
   return (
     <div ref={root} className={["cwgt", className].filter(Boolean).join(" ")} data-theme={theme} aria-hidden="true" style={{ ...vars, ...style } as CSSProperties}>
-      <style href="cwgt-css" precedence="medium">
+      <style {...{ href: "cwgt-css", precedence: "medium" }}>
         {CSS}
       </style>
       <canvas ref={canvasRef} style={opacity === undefined ? undefined : { opacity: Math.min(1, Math.max(0, opacity)) }} />

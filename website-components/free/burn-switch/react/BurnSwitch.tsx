@@ -12,7 +12,7 @@ export interface BurnSwitchProps {
   attribute?: string
   /** Milliseconds for the fire to cross the page. Default 2600. */
   duration?: number
-  /** Play the synthesized fire sounds. Off by default. */
+  /** A tap for the switch, and light, uneven ones while the page burns. Off by default. */
   sound?: boolean
   /** localStorage key to remember the choice under. */
   storageKey?: string

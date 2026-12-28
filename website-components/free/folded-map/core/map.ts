@@ -4,7 +4,7 @@ import { Paper, foldsAt, swing, travel, type Place, type Pose } from "./paper"
 import { trace, write, type Mark } from "./pen"
 import { readable } from "./color"
 import { LOOK, Print, planFor, type Look, type Plan, type Route, type Words } from "./print"
-import { patSound, penSound, rustleSound, wakeSound } from "./sound"
+import { patSound, penSound, rustleSound, warm } from "./sound"
 import { makeStage, type Stage } from "./stage"
 import { City, clamp, mix, type FoldedMapStreets, type Point } from "./streets"
 
@@ -112,12 +112,16 @@ export class FoldMap {
   private near: IntersectionObserver
   private timer = 0
 
+  private el: MapParts
+  private o: () => MapOptions
   constructor(
-    private el: MapParts,
-    private o: () => MapOptions,
+    el: MapParts,
+    o: () => MapOptions,
     load: () => Promise<FoldedMapStreets>,
     onFail: () => void,
   ) {
+    this.el = el
+    this.o = o
     this.cv.setAttribute("aria-hidden", "true")
     this.cv.style.cssText = "position:absolute;pointer-events:none;max-width:none"
     el.layer.prepend(this.cv)
@@ -289,7 +293,7 @@ export class FoldMap {
     return Promise.all([document.fonts.load(`400 14px ${f}`), document.fonts.load(`500 14px ${f}`)]).catch(() => {})
   }
   private wake() {
-    if (this.o().sound) wakeSound()
+    if (this.o().sound) warm()
   }
   private go() {
     if (this.raf || !this.city) return
@@ -531,7 +535,7 @@ export class FoldMap {
     if (busy) this.raf = requestAnimationFrame(this.frame)
   }
 
-  // each fold is heard as it goes over, and patted as it comes down
+  // light taps while it moves, a firmer one as each fold comes down
   private listen() {
     const loud = this.o().sound
     const speed = Math.abs(this.v)

@@ -31,6 +31,30 @@ A page for each, with a picture and the live demo. The code comes with [Clickwor
 | [Fine Grain](pro/fine-grain) | Animated background | [Live](https://clickworks.dev/works/fine-grain) |
 | [Late Slices](pro/late-slices) | Animated background | [Live](https://clickworks.dev/works/late-slices) |
 | [Quarter Turn](pro/quarter-turn) | Animated background | [Live](https://clickworks.dev/works/quarter-turn) |
+| [Soaked Link](pro/soaked-link) | Text link | [Live](https://clickworks.dev/works/soaked-link) |
+| [Soaked Menu](pro/soaked-menu) | Site menu | [Live](https://clickworks.dev/works/soaked-menu) |
+| [Search by Sentence](pro/search-by-sentence) | Search | [Live](https://clickworks.dev/works/search-by-sentence) |
+| [Echo](pro/echo) | Headline | [Live](https://clickworks.dev/works/echo) |
+| [Poured Tabs](pro/poured-tabs) | Tabs | [Live](https://clickworks.dev/works/poured-tabs) |
+| [Stretch Chart](pro/stretch-chart) | Line chart | [Live](https://clickworks.dev/works/stretch-chart) |
+| [Next Field](pro/next-field) | Sign-up form | [Live](https://clickworks.dev/works/next-field) |
+| [Compare Table](pro/compare-table) | Comparison table | [Live](https://clickworks.dev/works/compare-table) |
+| [Poured Menu](pro/poured-menu) | Site menu | [Live](https://clickworks.dev/works/poured-menu) |
+| [Order Line](pro/order-line) | Order tracking | [Live](https://clickworks.dev/works/order-line) |
+| [Between the Lines](pro/between-the-lines) | Explain a word | [Live](https://clickworks.dev/works/between-the-lines) |
+| [Sweep List](pro/sweep-list) | Checkbox list | [Live](https://clickworks.dev/works/sweep-list) |
+| [Service List](pro/service-list) | Services and prices | [Live](https://clickworks.dev/works/service-list) |
+| [Plan Line](pro/plan-line) | Pricing | [Live](https://clickworks.dev/works/plan-line) |
+| [Free Hours](pro/free-hours) | Availability picker | [Live](https://clickworks.dev/works/free-hours) |
+| [Party Size](pro/party-size) | Guest counter | [Live](https://clickworks.dev/works/party-size) |
+| [Steady Questions](pro/steady-questions) | Questions and answers | [Live](https://clickworks.dev/works/steady-questions) |
+| [Nearly There](pro/nearly-there) | Free delivery bar | [Live](https://clickworks.dev/works/nearly-there) |
+| [Room Price](pro/room-price) | Price calculator | [Live](https://clickworks.dev/works/room-price) |
+| [Split Vote](pro/split-vote) | Poll | [Live](https://clickworks.dev/works/split-vote) |
+| [Undo Note](pro/undo-note) | Undo message | [Live](https://clickworks.dev/works/undo-note) |
+| [Shared Hours](pro/shared-hours) | Time zones | [Live](https://clickworks.dev/works/shared-hours) |
+| [Year Back](pro/year-back) | Savings calculator | [Live](https://clickworks.dev/works/year-back) |
+| [Long Address](pro/long-address) | Copy an email address | [Live](https://clickworks.dev/works/long-address) |
 | [Half Light](pro/half-light) | Theme switch | [Live](https://clickworks.dev/works/half-light) |
 | [Next Line](pro/next-line) | Copy payment details | [Live](https://clickworks.dev/works/next-line) |
 | [Way There](pro/way-there) | How to get there | [Live](https://clickworks.dev/works/way-there) |

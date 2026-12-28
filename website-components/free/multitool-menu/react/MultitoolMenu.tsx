@@ -99,7 +99,7 @@ export interface MultitoolMenuProps {
   speed?: number
   /** Fold the fan after a link is picked. */
   closeOnSelect?: boolean
-  /** Quiet sounds: a small click as the blades seat at their angles, and a lower one as they fold home. */
+  /** One firm tap as the blades reach their angles, a lighter one as they fold home. Nothing plays before the visitor’s first press. */
   sound?: boolean
   open?: boolean
   defaultOpen?: boolean
@@ -266,7 +266,7 @@ const CSS = `${guard("cwmt")}
 .cwmt[data-open] .cwmt-face::before{pointer-events:auto}
 .cwmt-face::before{content:"";position:absolute;right:19px;left:0;top:50%;height:calc((var(--_len) - 19px) * var(--w,0) * 2);transform:translateY(-50%);--_in:calc(64px / (var(--_len) - 19px));clip-path:polygon(calc(100% - 100% * var(--_in)) calc(50% - 50% * var(--_in)),0 0,0 100%,calc(100% - 100% * var(--_in)) calc(50% + 50% * var(--_in)))}
 .cwmt[data-side=right] .cwmt-face::before{right:0;left:19px;clip-path:polygon(calc(100% * var(--_in)) calc(50% - 50% * var(--_in)),100% 0,100% 100%,calc(100% * var(--_in)) calc(50% + 50% * var(--_in)))}
-.cwmt-blade{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 20px;overflow:hidden;border-radius:inherit;
+.cwmt-blade{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 min(20px,50% - 1px);overflow:hidden;border-radius:inherit;
   /* --_hl, how far the blade is pulled out, and --_dim, how quiet its label is, come from two springs of its own. */
   --_hl:0;--_dim:0;transform:translateX(calc(var(--_hl) * -8px));
   /* A white blade with a rim that darkens toward its lower edge, and cool layered shadows that only arrive once
@@ -293,61 +293,89 @@ ${LIST(".cwmt[data-mode=list]")}
 @media (prefers-reduced-motion:reduce){.cwmt .cwmt-list,.cwmt .cwmt-key:active,.cwmt .cwmt-blade{transform:none}.cwmt-face:active .cwmt-blade{scale:none}}
 `
 
-// Sound, made live with Web Audio, no files. The blades are steel on a rivet: as they seat at their angles there is
-// one small, bright click, like a detent, and folding home ends on a lower, softer one. Nothing plays before the
-// visitor's first press, so a menu opened from code stays quiet.
-let mta: AudioContext | null = null
-let mtNoise: AudioBuffer | null = null
-function mtAudio() {
+// Sound: one short, warm, round tone, made live with Web Audio, the same in every Clickworks component. What happens is
+// told by when the taps fall, how firm they are and how close together. Nothing plays before a real press.
+let audio: AudioContext | null = null
+
+const voice = { out: null as GainNode | null, due: [] as number[], tired: 0 }
+
+/** Gets the sound ready. Only ever from a real press, or once there has been one. */
+const warm = () => {
+  const AC = window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!AC) return
   try {
-    if (!(navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive) return null
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!AC) return null
-    mta ??= new AC()
-    if (mta.state === "suspended") void mta.resume().catch(() => {})
-    if (!mtNoise) {
-      mtNoise = mta.createBuffer(1, Math.round(mta.sampleRate * 0.08), mta.sampleRate)
-      const d = mtNoise.getChannelData(0)
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    }
-    return mta
+    audio ??= new AC()
   } catch {
-    return null
+    return
+  }
+  if (audio.state !== "running") void audio.resume().catch(() => {})
+  if (voice.out) return
+  voice.out = audio.createGain()
+  voice.out.gain.value = 0.48
+  voice.out.connect(audio.destination)
+}
+
+// How a tap dies away: quick at first, then a long, smooth settle.
+const DYING = Array.from({ length: 128 }, (_, i) => {
+  let a = 0,
+    b = 1
+  for (let n = 0; n < 24; n++) {
+    const t = (a + b) / 2
+    if (((1.6 * t - 1.2) * t + 0.6) * t < i / 127) a = t
+    else b = t
+  }
+  return i === 127 ? 0 : (1 - (3 - 2 * a) * a * a) ** 2.2
+})
+
+/** One tap. w: how firm, 0 to 1. at: seconds from now. pan: left to right, -1 to 1. out: letting go. dull: it can't, or it's wrong. */
+type Tap = { w: number; at?: number; pan?: number; out?: boolean; dull?: boolean }
+
+const bead = ({ w: firm, at = 0, pan = 0, out, dull }: Tap) => {
+  if (!audio || !voice.out) return
+  const t = audio.currentTime + 0.003 + at,
+    w = Math.min(1, Math.max(0, firm)) * (out ? 0.62 : 1),
+    close = w > 0.58 || dull ? 0.03 : 0.05
+  // closer together than this they melt into a buzz, so a fast pull skips some; a firm one gets through
+  if (voice.due.some((d) => Math.abs(t - d) < close)) return
+  // many in a row step back, so a long pull stays pleasant
+  voice.tired *= Math.exp(-Math.max(0, t - Math.max(-9, ...voice.due)) / 0.5)
+  const loud = (0.1 + 0.33 * w) * (0.95 + Math.random() * 0.1) * (1 - 0.45 * Math.min(1, voice.tired / 6) * (1 - w)),
+    long = 0.082 * (dull ? 0.7 : 0.8 + 0.5 * w),
+    up = t + (out ? 0.009 : 0.004),
+    soft = audio.createBiquadFilter(),
+    side = audio.createStereoPanner()
+  voice.tired = Math.min(6, voice.tired + 1)
+  voice.due = [...voice.due.slice(-11), t]
+  soft.type = "lowpass"
+  // firmer is a little brighter too, the way a real touch is
+  soft.frequency.value = 950 * (dull ? 0.7 : 0.8 + 0.4 * w)
+  soft.Q.value = 0.5
+  side.pan.value = Math.min(1, Math.max(-1, pan)) * 0.3
+  soft.connect(side).connect(voice.out)
+  for (const [times, much, share] of [
+    [1, 1, 1],
+    [2, 0.12, 0.5],
+    [3, 0.03, 0.5],
+  ]) {
+    const o = audio.createOscillator(),
+      g = audio.createGain()
+    o.frequency.value = 415 * times
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(loud * much, up)
+    g.gain.setValueCurveAtTime(Float32Array.from(DYING, (y) => y * loud * much), up, long * share)
+    o.connect(g).connect(soft)
+    o.start(t)
+    o.stop(up + long * share + 0.02)
   }
 }
-/** One click: a very short tick of noise on a small ring of metal that dies at once. */
-function mtClick(c: AudioContext, freq: number, peak: number) {
-  const t = c.currentTime + 0.004
-  const src = c.createBufferSource()
-  src.buffer = mtNoise
-  const band = c.createBiquadFilter()
-  band.type = "bandpass"
-  band.Q.value = 6
-  band.frequency.value = freq
-  const g = c.createGain()
-  g.gain.setValueAtTime(0, t)
-  g.gain.linearRampToValueAtTime(peak, t + 0.002)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035)
-  src.connect(band).connect(g).connect(c.destination)
-  src.start(t)
-  src.stop(t + 0.05)
-  const ring = c.createOscillator()
-  ring.frequency.value = freq * 0.71
-  const rg = c.createGain()
-  rg.gain.setValueAtTime(0, t)
-  rg.gain.linearRampToValueAtTime(peak * 0.16, t + 0.002)
-  rg.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
-  ring.connect(rg).connect(c.destination)
-  ring.start(t)
-  ring.stop(t + 0.08)
+
+// A menu opened from code before any press stays quiet.
+const mtReady = () => {
+  if (navigator.userActivation?.hasBeenActive) warm()
 }
-const MT_SOUNDS = {
-  seat: (c: AudioContext) => mtClick(c, 3600, 0.2),
-  home: (c: AudioContext) => mtClick(c, 2200, 0.15),
-}
-function mtPlay(name: keyof typeof MT_SOUNDS) {
-  const c = mtAudio()
-  if (c) MT_SOUNDS[name](c)
+const mtPlay = (name: "seat" | "home") => {
+  mtReady()
+  bead(name === "seat" ? { w: 0.64 } : { w: 0.5, out: true })
 }
 
 const ITEMS: MultitoolMenuItem[] = [
@@ -523,6 +551,7 @@ export function MultitoolMenu({
     const stiffness = isOpen ? 160 : 450
     const damping = 2 * Math.sqrt(stiffness) * (isOpen ? 0.82 : 1)
     const rate = speed ?? 1
+    if (sound) mtReady()
     const write = () => el.style.setProperty("--p", state.p.toFixed(4))
     if (rate <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches || (state.p === target && !state.v)) {
       if (sound && state.p !== target) mtPlay(isOpen ? "seat" : "home")
@@ -658,7 +687,7 @@ export function MultitoolMenu({
         })
       }}
     >
-      <style href="cwmt-css" precedence="medium">
+      <style {...{ href: "cwmt-css", precedence: "medium" }}>
         {CSS}
       </style>
       <div className="cwmt-a">

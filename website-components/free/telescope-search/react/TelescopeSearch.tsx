@@ -124,7 +124,7 @@ export interface TelescopeSearchProps {
   controlRadius?: number
   /** Motion speed: 1 default, 2 twice as fast, 0.5 half as fast, 0 no motion. */
   speed?: number
-  /** Quiet sounds: the tube's slide and the small click as the collars catch on their stop, and again as it goes home. */
+  /** A light tap as the tube pulls out and a firm one as the collars catch, then softer ones on the way home. */
   sound?: boolean
   /** Keys that open it from anywhere on the page: "/", "mod+k" (Cmd on a Mac, Ctrl elsewhere), "ctrl+k"... An empty list turns them off. */
   shortcuts?: string[]
@@ -330,7 +330,7 @@ const CSS = `${guard("cwtl")}
 .cwtl-sheet[data-shown]{opacity:1;visibility:visible;transition:opacity ${T(0.12)} ${OUT}}
 .cwtl .cwtl-list{position:relative;display:grid;gap:2px;max-width:none;margin:0;padding:var(--_pad);list-style:none}
 .cwtl .cwtl-list>li{max-width:none;margin:0;padding:0;list-style:none;color:var(--_item)}
-.cwtl .cwtl-row{position:relative;z-index:1;display:grid;gap:2px;min-height:40px;padding:9px 48px 9px 12px;border-radius:var(--_row-radius);color:inherit;text-decoration:none;cursor:pointer;outline:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.cwtl .cwtl-row{position:relative;z-index:1;display:grid;gap:2px;min-height:40px;padding:9px 48px 9px 12px;border-radius:var(--_row-radius);color:inherit;text-decoration:none;cursor:pointer;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .cwtl-t,.cwtl-d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cwtl .cwtl-t mark{background:none;color:var(--_match);font-weight:500}
 .cwtl-d{font-size:12px;line-height:18px;color:var(--_description)}
@@ -352,84 +352,93 @@ const CSS = `${guard("cwtl")}
 @media (prefers-reduced-motion:reduce){.cwtl *{transition-property:opacity!important}.cwtl .cwtl-eye:active{transform:none}.cwtl .cwtl-row:active{scale:none}}
 `
 
-// Sound, made live with Web Audio, no files. A brass tube slides with a soft breath of friction and catches on its
-// stop with one small, bright click; going home it slides back and seats with a lower, softer one. Nothing plays
-// before the visitor's first press, so a search opened from code stays quiet.
-let tsa: AudioContext | null = null
-let tsNoise: AudioBuffer | null = null
-function tsAudio() {
+// Sound: one short, warm, round tone, made live with Web Audio, the same in every Clickworks component. What happens is
+// told by when the taps fall, how firm they are and how close together. Nothing plays before a real press.
+let audio: AudioContext | null = null
+
+const voice = { out: null as GainNode | null, due: [] as number[], tired: 0 }
+
+/** Gets the sound ready. Only ever from a real press, or once there has been one. */
+const warm = () => {
+  const AC = window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!AC) return
   try {
-    if (!(navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive) return null
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!AC) return null
-    tsa ??= new AC()
-    if (tsa.state === "suspended") void tsa.resume().catch(() => {})
-    if (!tsNoise) {
-      tsNoise = tsa.createBuffer(1, Math.round(tsa.sampleRate * 0.4), tsa.sampleRate)
-      const d = tsNoise.getChannelData(0)
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    }
-    return tsa
+    audio ??= new AC()
   } catch {
-    return null
+    return
+  }
+  if (audio.state !== "running") void audio.resume().catch(() => {})
+  if (voice.out) return
+  voice.out = audio.createGain()
+  voice.out.gain.value = 0.48
+  voice.out.connect(audio.destination)
+}
+
+// How a tap dies away: quick at first, then a long, smooth settle.
+const DYING = Array.from({ length: 128 }, (_, i) => {
+  let a = 0,
+    b = 1
+  for (let n = 0; n < 24; n++) {
+    const t = (a + b) / 2
+    if (((1.6 * t - 1.2) * t + 0.6) * t < i / 127) a = t
+    else b = t
+  }
+  return i === 127 ? 0 : (1 - (3 - 2 * a) * a * a) ** 2.2
+})
+
+/** One tap. w: how firm, 0 to 1. at: seconds from now. pan: left to right, -1 to 1. out: letting go. dull: it can't, or it's wrong. */
+type Tap = { w: number; at?: number; pan?: number; out?: boolean; dull?: boolean }
+
+const bead = ({ w: firm, at = 0, pan = 0, out, dull }: Tap) => {
+  if (!audio || !voice.out) return
+  const t = audio.currentTime + 0.003 + at,
+    w = Math.min(1, Math.max(0, firm)) * (out ? 0.62 : 1),
+    close = w > 0.58 || dull ? 0.03 : 0.05
+  // closer together than this they melt into a buzz, so a fast pull skips some; a firm one gets through
+  if (voice.due.some((d) => Math.abs(t - d) < close)) return
+  // many in a row step back, so a long pull stays pleasant
+  voice.tired *= Math.exp(-Math.max(0, t - Math.max(-9, ...voice.due)) / 0.5)
+  const loud = (0.1 + 0.33 * w) * (0.95 + Math.random() * 0.1) * (1 - 0.45 * Math.min(1, voice.tired / 6) * (1 - w)),
+    long = 0.082 * (dull ? 0.7 : 0.8 + 0.5 * w),
+    up = t + (out ? 0.009 : 0.004),
+    soft = audio.createBiquadFilter(),
+    side = audio.createStereoPanner()
+  voice.tired = Math.min(6, voice.tired + 1)
+  voice.due = [...voice.due.slice(-11), t]
+  soft.type = "lowpass"
+  // firmer is a little brighter too, the way a real touch is
+  soft.frequency.value = 950 * (dull ? 0.7 : 0.8 + 0.4 * w)
+  soft.Q.value = 0.5
+  side.pan.value = Math.min(1, Math.max(-1, pan)) * 0.3
+  soft.connect(side).connect(voice.out)
+  for (const [times, much, share] of [
+    [1, 1, 1],
+    [2, 0.12, 0.5],
+    [3, 0.03, 0.5],
+  ]) {
+    const o = audio.createOscillator(),
+      g = audio.createGain()
+    o.frequency.value = 415 * times
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(loud * much, up)
+    g.gain.setValueCurveAtTime(Float32Array.from(DYING, (y) => y * loud * much), up, long * share)
+    o.connect(g).connect(soft)
+    o.start(t)
+    o.stop(up + long * share + 0.02)
   }
 }
-/** The slide: noise through a soft band that sweeps as the tube travels. */
-function tsSlide(c: AudioContext, from: number, to: number, len: number, peak: number, delay = 0) {
-  const t = c.currentTime + 0.004 + delay
-  const src = c.createBufferSource()
-  src.buffer = tsNoise
-  const band = c.createBiquadFilter()
-  band.type = "bandpass"
-  band.Q.value = 0.9
-  band.frequency.setValueAtTime(from, t)
-  band.frequency.exponentialRampToValueAtTime(to, t + len)
-  const soft = c.createBiquadFilter()
-  soft.type = "lowpass"
-  soft.frequency.value = 3200
-  const g = c.createGain()
-  g.gain.setValueAtTime(0, t)
-  g.gain.linearRampToValueAtTime(peak, t + len * 0.3)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + len)
-  src.connect(band).connect(soft).connect(g).connect(c.destination)
-  src.start(t)
-  src.stop(t + len + 0.02)
-}
-/** The catch: a very short tick of noise on a ring of metal that dies at once. */
-function tsClick(c: AudioContext, freq: number, peak: number) {
-  const t = c.currentTime + 0.004
-  const src = c.createBufferSource()
-  src.buffer = tsNoise
-  const band = c.createBiquadFilter()
-  band.type = "bandpass"
-  band.Q.value = 5
-  band.frequency.value = freq
-  const g = c.createGain()
-  g.gain.setValueAtTime(0, t)
-  g.gain.linearRampToValueAtTime(peak, t + 0.002)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04)
-  src.connect(band).connect(g).connect(c.destination)
-  src.start(t)
-  src.stop(t + 0.06)
-  const ring = c.createOscillator()
-  ring.frequency.value = freq * 0.62
-  const rg = c.createGain()
-  rg.gain.setValueAtTime(0, t)
-  rg.gain.linearRampToValueAtTime(peak * 0.18, t + 0.002)
-  rg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07)
-  ring.connect(rg).connect(c.destination)
-  ring.start(t)
-  ring.stop(t + 0.09)
-}
+
 const TS_SOUNDS = {
-  out: (c: AudioContext, delay: number) => tsSlide(c, 700, 1500, 0.26, 0.1, delay),
-  catch: (c: AudioContext) => tsClick(c, 3400, 0.22),
-  in: (c: AudioContext, delay: number) => tsSlide(c, 1300, 650, 0.2, 0.08, delay),
-  seat: (c: AudioContext) => tsClick(c, 2300, 0.15),
+  out: { w: 0.3 },
+  catch: { w: 0.66 },
+  in: { w: 0.34, out: true },
+  seat: { w: 0.5 },
 }
-function tsPlay(name: keyof typeof TS_SOUNDS, delay = 0) {
-  const c = tsAudio()
-  if (c) TS_SOUNDS[name](c, delay)
+// A search opened from code before any press stays quiet.
+const tsPlay = (name: keyof typeof TS_SOUNDS, at = 0) => {
+  if (!navigator.userActivation?.hasBeenActive) return
+  warm()
+  bead({ ...TS_SOUNDS[name], at })
 }
 
 // The sample is a docs site's pages in two groups, as the work page shows.
@@ -1074,7 +1083,7 @@ export function TelescopeSearch({
         }
       }}
     >
-      <style href="cwtl-css" precedence="medium">
+      <style {...{ href: "cwtl-css", precedence: "medium" }}>
         {CSS}
       </style>
       <div className="cwtl-tube">

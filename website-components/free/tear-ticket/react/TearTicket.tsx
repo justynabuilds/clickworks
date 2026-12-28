@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 
 // An event ticket on two stocks, a light body and a graphite stub joined along a perforated line: pull the stub
 // outward (or press Enter) and it tears off. The motion is a few hand-rolled springs and tweens that write CSS
-// variables on the ticket, and the paper sound is synthesised, so there are no dependencies or audio files.
+// variables on the ticket, and the sound is made live, so there are no dependencies or audio files.
 
 export type TearTicketFoil = "silver" | "gold" | "rose" | "copper"
 
@@ -81,7 +81,7 @@ export interface TearTicketProps {
   holo?: boolean
   /** Paper grain: 0 none, 1 default, 2 twice as much. */
   grain?: number
-  /** A soft paper crackle as it tears. Plays after the visitor's first press. */
+  /** A tap for every bit that gives way, firmer the further it tears, and a full one as it comes off. */
   sound?: boolean
   /** A small vibration as it tears, on phones that have it. */
   haptics?: boolean
@@ -244,39 +244,80 @@ function motion(get: () => HTMLElement | null) {
   return api
 }
 
-// Sound: synthesised paper. Browsers only allow audio after a press, so the context is made on the first one.
+// Sound: one short, warm, round tone, made live with Web Audio, the same in every Clickworks component. What happens is
+// told by when the taps fall, how firm they are and how close together. Nothing plays before a real press.
 let audio: AudioContext | null = null
-function getAudio(): AudioContext | null {
+
+const voice = { out: null as GainNode | null, due: [] as number[], tired: 0 }
+
+/** Gets the sound ready. Only ever from a real press, or once there has been one. */
+const warm = () => {
+  const AC = window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!AC) return
   try {
-    const AC = window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-    if (!AC) return null
     audio ??= new AC()
-    if (audio.state === "suspended") void audio.resume().catch(() => {})
-    return audio
   } catch {
-    return null
+    return
   }
+  if (audio.state !== "running") void audio.resume().catch(() => {})
+  if (voice.out) return
+  voice.out = audio.createGain()
+  voice.out.gain.value = 0.48
+  voice.out.connect(audio.destination)
 }
-function crackle(ctx: AudioContext, dur: number, f0: number, f1: number, gain: number, q: number) {
-  const len = Math.max(1, Math.floor(ctx.sampleRate * dur))
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate)
-  const samples = buf.getChannelData(0)
-  // Sparse impulses over a thin bed of noise, like fibres giving way.
-  for (let i = 0; i < len; i++) samples[i] = (Math.random() > 0.82 ? Math.random() * 2 - 1 : (Math.random() * 2 - 1) * 0.25) * Math.pow(1 - i / len, 1.6)
-  const src = ctx.createBufferSource()
-  src.buffer = buf
-  const band = ctx.createBiquadFilter()
-  band.type = "bandpass"
-  band.Q.value = q
-  const now = ctx.currentTime
-  band.frequency.setValueAtTime(f0, now)
-  band.frequency.exponentialRampToValueAtTime(f1, now + dur)
-  const amp = ctx.createGain()
-  amp.gain.value = gain
-  src.connect(band)
-  band.connect(amp)
-  amp.connect(ctx.destination)
-  src.start()
+
+// How a tap dies away: quick at first, then a long, smooth settle.
+const DYING = Array.from({ length: 128 }, (_, i) => {
+  let a = 0,
+    b = 1
+  for (let n = 0; n < 24; n++) {
+    const t = (a + b) / 2
+    if (((1.6 * t - 1.2) * t + 0.6) * t < i / 127) a = t
+    else b = t
+  }
+  return i === 127 ? 0 : (1 - (3 - 2 * a) * a * a) ** 2.2
+})
+
+/** One tap. w: how firm, 0 to 1. at: seconds from now. pan: left to right, -1 to 1. out: letting go. dull: it can't, or it's wrong. */
+type Tap = { w: number; at?: number; pan?: number; out?: boolean; dull?: boolean }
+
+const bead = ({ w: firm, at = 0, pan = 0, out, dull }: Tap) => {
+  if (!audio || !voice.out) return
+  const t = audio.currentTime + 0.003 + at,
+    w = Math.min(1, Math.max(0, firm)) * (out ? 0.62 : 1),
+    close = w > 0.58 || dull ? 0.03 : 0.05
+  // closer together than this they melt into a buzz, so a fast pull skips some; a firm one gets through
+  if (voice.due.some((d) => Math.abs(t - d) < close)) return
+  // many in a row step back, so a long pull stays pleasant
+  voice.tired *= Math.exp(-Math.max(0, t - Math.max(-9, ...voice.due)) / 0.5)
+  const loud = (0.1 + 0.33 * w) * (0.95 + Math.random() * 0.1) * (1 - 0.45 * Math.min(1, voice.tired / 6) * (1 - w)),
+    long = 0.082 * (dull ? 0.7 : 0.8 + 0.5 * w),
+    up = t + (out ? 0.009 : 0.004),
+    soft = audio.createBiquadFilter(),
+    side = audio.createStereoPanner()
+  voice.tired = Math.min(6, voice.tired + 1)
+  voice.due = [...voice.due.slice(-11), t]
+  soft.type = "lowpass"
+  // firmer is a little brighter too, the way a real touch is
+  soft.frequency.value = 950 * (dull ? 0.7 : 0.8 + 0.4 * w)
+  soft.Q.value = 0.5
+  side.pan.value = Math.min(1, Math.max(-1, pan)) * 0.3
+  soft.connect(side).connect(voice.out)
+  for (const [times, much, share] of [
+    [1, 1, 1],
+    [2, 0.12, 0.5],
+    [3, 0.03, 0.5],
+  ]) {
+    const o = audio.createOscillator(),
+      g = audio.createGain()
+    o.frequency.value = 415 * times
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(loud * much, up)
+    g.gain.setValueCurveAtTime(Float32Array.from(DYING, (y) => y * loud * much), up, long * share)
+    o.connect(g).connect(soft)
+    o.start(t)
+    o.stop(up + long * share + 0.02)
+  }
 }
 
 // A seeded random generator (mulberry32), so the fibres and the barcode come out the same on every render.
@@ -734,8 +775,8 @@ export function TearTicket({
       anim.to("sr", dir * 5, HEAVY)
     }
     if (latest.current.sound) {
-      const ctx = getAudio()
-      if (ctx) crackle(ctx, 0.17, 1800, 5200, 0.55, 0.9)
+      warm()
+      bead({ w: 0.86 })
     }
     buzz(10)
     if (tell) latest.current.onChange?.(true)
@@ -808,7 +849,7 @@ export function TearTicket({
     } catch {
       /* capture is best effort */
     }
-    if (latest.current.sound) getAudio()
+    if (latest.current.sound) warm()
     // Taken again on its way back, it goes on from where it is.
     const from = clamp(anim.get("pull"), 0, 0.99)
     gesture.current = { on: true, id: e.pointerId, sx: e.clientX - latest.current.sign * from * Math.max(40, latest.current.tearDistance), sy: e.clientY, p: from, ticked: maxRef.current, caught: false }
@@ -853,13 +894,10 @@ export function TearTicket({
     if (tear > maxRef.current) {
       maxRef.current = tear
       anim.set("tear", tear)
-      // Fibres give way in small steps, each with a soft crackle and a tiny tick.
+      // Fibres give way in small steps, each with a light tap and a tiny buzz.
       if (tear - grip.ticked > 0.07) {
         grip.ticked = tear
-        if (latest.current.sound) {
-          const ctx = getAudio()
-          if (ctx) crackle(ctx, 0.028, 2600 + Math.random() * 1600, 4200, 0.16, 1.6)
-        }
+        if (latest.current.sound) bead({ w: 0.12 + 0.3 * tear })
         buzz(4)
       }
     }
@@ -1005,7 +1043,7 @@ export function TearTicket({
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >
-      <style href={`${k}-css`} precedence="medium">
+      <style {...{ href: `${k}-css`, precedence: "medium" }}>
         {CSS}
       </style>
       <div className={`${k}-tilt`}>

@@ -1,4 +1,4 @@
-// The ball a note is crumpled into, and the sounds of the paper. No dependencies.
+// The ball a note is crumpled into, and its sounds. No dependencies.
 //
 // A picture of the note, words and all, is laid over a grid of triangles. Squeezed, the grid is wrapped round a ball and
 // every triangle becomes a flat facet in one of five tones, by how it faces the light. The ball stands on whichever
@@ -361,64 +361,88 @@ export class Ball {
 }
 type XYZ = [number, number, number]
 
-// ---------- sound: dry paper, in small grains that follow the hand ----------
+// Sound: one short, warm, round tone, made live with Web Audio, the same in every Clickworks component. What happens is
+// told by when the taps fall, how firm they are and how close together. Nothing plays before a real press.
+let audio: AudioContext | null = null
 
-let ac: AudioContext | null = null
-let bus: GainNode | null = null
-let hiss: AudioBuffer | null = null
-/** Wakes the sound up. Call it as the button goes down, so nothing waits when it is let go. */
-export function wakePaper() {
+const voice = { out: null as GainNode | null, due: [] as number[], tired: 0 }
+
+/** Gets the sound ready. Only ever from a real press, or once there has been one. */
+export const warm = () => {
+  const AC = window.AudioContext ?? (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!AC) return
   try {
-    ac ??= new AudioContext()
-    if (ac.state === "suspended") void ac.resume().catch(() => {})
-    if (!bus) {
-      bus = ac.createGain()
-      bus.gain.value = 0.5
-      bus.connect(ac.destination)
-      hiss = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate)
-      const d = hiss.getChannelData(0)
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-    }
-    return ac
+    audio ??= new AC()
   } catch {
-    return null
+    return
+  }
+  if (audio.state !== "running") void audio.resume().catch(() => {})
+  if (voice.out) return
+  voice.out = audio.createGain()
+  voice.out.gain.value = 0.48
+  voice.out.connect(audio.destination)
+}
+
+// How a tap dies away: quick at first, then a long, smooth settle.
+const DYING = Array.from({ length: 128 }, (_, i) => {
+  let a = 0,
+    b = 1
+  for (let n = 0; n < 24; n++) {
+    const t = (a + b) / 2
+    if (((1.6 * t - 1.2) * t + 0.6) * t < i / 127) a = t
+    else b = t
+  }
+  return i === 127 ? 0 : (1 - (3 - 2 * a) * a * a) ** 2.2
+})
+
+/** One tap. w: how firm, 0 to 1. at: seconds from now. pan: left to right, -1 to 1. out: letting go. dull: it can't, or it's wrong. */
+type Tap = { w: number; at?: number; pan?: number; out?: boolean; dull?: boolean }
+
+const bead = ({ w: firm, at = 0, pan = 0, out, dull }: Tap) => {
+  if (!audio || !voice.out) return
+  const t = audio.currentTime + 0.003 + at,
+    w = Math.min(1, Math.max(0, firm)) * (out ? 0.62 : 1),
+    close = w > 0.58 || dull ? 0.03 : 0.05
+  // closer together than this they melt into a buzz, so a fast pull skips some; a firm one gets through
+  if (voice.due.some((d) => Math.abs(t - d) < close)) return
+  // many in a row step back, so a long pull stays pleasant
+  voice.tired *= Math.exp(-Math.max(0, t - Math.max(-9, ...voice.due)) / 0.5)
+  const loud = (0.1 + 0.33 * w) * (0.95 + Math.random() * 0.1) * (1 - 0.45 * Math.min(1, voice.tired / 6) * (1 - w)),
+    long = 0.082 * (dull ? 0.7 : 0.8 + 0.5 * w),
+    up = t + (out ? 0.009 : 0.004),
+    soft = audio.createBiquadFilter(),
+    side = audio.createStereoPanner()
+  voice.tired = Math.min(6, voice.tired + 1)
+  voice.due = [...voice.due.slice(-11), t]
+  soft.type = "lowpass"
+  // firmer is a little brighter too, the way a real touch is
+  soft.frequency.value = 950 * (dull ? 0.7 : 0.8 + 0.4 * w)
+  soft.Q.value = 0.5
+  side.pan.value = Math.min(1, Math.max(-1, pan)) * 0.3
+  soft.connect(side).connect(voice.out)
+  for (const [times, much, share] of [
+    [1, 1, 1],
+    [2, 0.12, 0.5],
+    [3, 0.03, 0.5],
+  ]) {
+    const o = audio.createOscillator(),
+      g = audio.createGain()
+    o.frequency.value = 415 * times
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(loud * much, up)
+    g.gain.setValueCurveAtTime(Float32Array.from(DYING, (y) => y * loud * much), up, long * share)
+    o.connect(g).connect(soft)
+    o.start(t)
+    o.stop(up + long * share + 0.02)
   }
 }
-function grain(at: number, freq: number, len: number, level: number, q = 1.4) {
-  if (!ac || !bus) return
-  const s = ac.createBufferSource()
-  const b = ac.createBiquadFilter()
-  const g = ac.createGain()
-  s.buffer = hiss
-  b.type = "bandpass"
-  b.frequency.value = freq
-  b.Q.value = q
-  g.gain.setValueAtTime(0, at)
-  g.gain.linearRampToValueAtTime(level, at + 0.0015)
-  g.gain.exponentialRampToValueAtTime(0.0001, at + len)
-  s.connect(b).connect(g).connect(bus)
-  s.start(at, Math.random() * 0.4, len + 0.02)
-}
-/** Paper being squeezed, or opened: two grips over len seconds. */
-export function crinkle(len: number, level = 1) {
-  const c = wakePaper()
-  if (!c) return
-  const t = c.currentTime + 0.01
-  for (let i = 0; i < 120; i++) {
-    const u = Math.random()
-    if (Math.random() > Math.exp(-(((u - 0.24) / 0.16) ** 2)) + 0.8 * Math.exp(-(((u - 0.74) / 0.14) ** 2))) continue
-    grain(t + u * len, 1400 + Math.random() ** 1.6 * 5200, 0.006 + Math.random() * 0.03, level * (0.02 + Math.random() ** 3 * 0.16), 0.8 + Math.random() * 2)
-  }
-}
+
+/** The note being squeezed, or opened: the hand closes in two grips over len seconds. */
+export const crinkle = (len: number, level = 1) =>
+  [0.08, 0.2, 0.32, 0.62, 0.74].forEach((at, i) => bead({ w: [0.14, 0.24, 0.34, 0.3, 0.5][i] * level, at: at * len }))
+
 /** The ball landing. */
-export function tap(level: number) {
-  const c = wakePaper()
-  if (!c) return
-  for (let i = 0; i < 5; i++) grain(c.currentTime + i * 0.004 * Math.random(), 500 + Math.random() * 1800, 0.03 + Math.random() * 0.03, level * 0.12)
-}
-/** A pencil tick, for the boxes. */
-export function tickPaper(on: boolean) {
-  const c = wakePaper()
-  if (!c) return
-  for (let i = 0; i < 4; i++) grain(c.currentTime + i * 0.006, (on ? 2600 : 1900) + Math.random() * 900, 0.018, 0.07, 1.2)
-}
+export const tap = (level: number) => bead({ w: 0.3 + 0.45 * level })
+
+/** For the boxes. */
+export const tickPaper = (on: boolean) => bead({ w: on ? 0.5 : 0.44, out: !on })
